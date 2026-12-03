@@ -283,6 +283,9 @@ button:focus-visible,
   top: -7px;
   left: -10px;
   z-index: 2;
+  /* solid, so it doesn't melt into the gold avatar of the player whose turn it is */
+  background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 2px 6px var(--shadow);
 }
 
 .opponents .role {
@@ -620,7 +623,8 @@ button:focus-visible,
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 112px;
+  /* wide enough for its longest word («Пусть берёт»), so the button doesn't jump when the word changes */
+  min-width: 136px;
   max-width: 44vw;
   padding: 0 20px;
   height: 48px;
@@ -888,7 +892,8 @@ button.card[aria-disabled='true'] {
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  /* above everything on the table, including the hand's raised cards and the main button (z 450) */
+  z-index: 500;
   display: grid;
   place-items: center;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
@@ -1580,7 +1585,7 @@ button.card[aria-disabled='true'] {
 /* Update toast */
 .toast {
   position: fixed;
-  z-index: 60;
+  z-index: 510;
   left: 50%;
   bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 10px));
   translate: -50% 0;
@@ -2271,7 +2276,7 @@ button.card[aria-disabled='true'] {
 
 @media (max-width: 380px) {
   .main-action {
-    min-width: 100px;
+    min-width: 118px;
     padding: 0 14px;
     font-size: 0.875rem;
   }
@@ -2423,7 +2428,7 @@ button.card[aria-disabled='true'] {
 .emote-picker button { width: 46px; height: 46px; border-radius: 12px; border: 0; background: var(--raise); font-size: 1.625rem; line-height: 1; padding: 0; }
 
 /* Friends */
-.toasts { position: fixed; z-index: 80; left: 0; right: 0; top: max(12px, env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.toasts { position: fixed; z-index: 520; left: 0; right: 0; top: max(12px, env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toasts .toast { position: static; translate: none; pointer-events: auto; }
 .menu-tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(380px, 100%); }
 .friends { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
@@ -3202,7 +3207,18 @@ small,
 }
 
 /* Main menu: the play chip, the friends button, rules in the corner */
-.menu { position: relative; }
+.menu { position: relative; padding-top: max(76px, calc(env(safe-area-inset-top, 0px) + 62px)); }
+/* The coins sit in the top corner, on one line with «?», not afloat over the cards. */
+.menu > .wallet-row {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: max(14px, env(safe-area-inset-left, 0px));
+  right: calc(max(14px, env(safe-area-inset-right, 0px)) + 56px);
+  min-height: 44px;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+.menu > .wallet-row .wallet-pill { box-shadow: none; }
 .menu-rules {
   position: absolute;
   top: max(14px, env(safe-area-inset-top, 0px));
@@ -3230,12 +3246,11 @@ small,
 @media (orientation: landscape) and (max-height: 560px) {
   .menu {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'wallet wallet' 'hero actions' 'hero tiles';
+    grid-template-areas: 'hero actions' 'hero tiles';
     align-content: center;
     column-gap: 24px;
     row-gap: 14px;
   }
-  .menu > .wallet-row { grid-area: wallet; }
   .menu > .menu-hero { grid-area: hero; --cw: clamp(56px, 14vh, 80px); }
   .menu > .menu-actions { grid-area: actions; }
   .menu > .menu-tiles { grid-area: tiles; }
@@ -3446,6 +3461,24 @@ button.wallet-pill { color: inherit; }
   pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent) 0 35%, transparent 70%);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* Rules on a phone: one card per row, its little scene beside the words instead of a narrow column of text */
+@media (max-width: 560px) {
+  .rules { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .rule {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'step title scene' 'text text scene';
+    column-gap: 10px;
+    align-items: center;
+    padding: 14px 16px;
+  }
+  .rule .rule-step { grid-area: step; }
+  .rule h3 { grid-area: title; margin: 0; }
+  .rule p { grid-area: text; margin-top: 6px; align-self: start; }
+  .rule .rule-scene { grid-area: scene; margin: 0 6px 0 4px; min-height: 0; }
+  .rule:has(.rule-scene) .rule-suit { display: none; }
 }
 
 /* Rules: a tiny table moment on each card */

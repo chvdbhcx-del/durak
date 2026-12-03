@@ -90,6 +90,21 @@ export function useSystemBack(atRoot: boolean, onExitHint: () => void, edgeSwipe
     }
   }, [atRoot])
 
+  // A keyboard's Esc is one more back: it closes the top sheet, leaves a screen, pauses the table.
+  // Whoever used the key for something smaller (a sheet closing itself, a card choice dropped) marks it handled.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.altKey || e.ctrlKey || e.metaKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+      setTimeout(() => {
+        if (!e.defaultPrevented) dispatchBack()
+      }, 0)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   // iPhone has no system back: a swipe from the left edge does the same, outside the table.
   const edge = useRef(edgeSwipe)
   edge.current = edgeSwipe

@@ -630,8 +630,9 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
 
   // Keyboard play: ←/→ pick a playable card and Enter plays it, 1–9 play the playable cards in hand order,
   // Enter or Space press the main button, T takes, R reads the table out, Esc drops a choice.
-  const keys = useRef({ hand, playable, onCard, main, take, play, keyCard, readTable })
-  keys.current = { hand, playable, onCard, main, take, play, keyCard, readTable }
+  const choosing = selected !== null || staged.length > 0 || transferPick || keyCard !== null
+  const keys = useRef({ hand, playable, onCard, main, take, play, keyCard, readTable, choosing })
+  keys.current = { hand, playable, onCard, main, take, play, keyCard, readTable, choosing }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
@@ -668,6 +669,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
         e.preventDefault()
         k.play(k.take)
       } else if (e.code === 'Escape') {
+        // a choice in progress is dropped; with nothing chosen, Esc is the app's back (the pause menu)
+        if (k.choosing) e.preventDefault()
         setSelected(null)
         setTransferPick(false)
         setKeyCard(null)
@@ -716,9 +719,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
           ? focusTransfers && targetPairs.size > 0
             ? 'Покрыть или перевести?'
             : 'Выберите карту на столе'
-          : autoPass
-            ? passLabel
-            : statusText(game, actor, me)
+          : statusText(game, actor, me)
   // The player's own role this round colours the line over the hand: gold to attack, red to defend.
   const myRole = game.over || dealing || mine.out ? '' : me === game.defender ? 'defending' : thrower || me === game.attacker ? 'attacking' : ''
   // Table cards grow when there are only a few pairs, so the felt doesn't sit empty; never past the hand's size.
