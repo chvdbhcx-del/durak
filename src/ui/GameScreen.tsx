@@ -701,7 +701,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
   const seatGap = seats >= 4 ? 4 : seats === 3 ? 10 : 20
   const stripWidth = stripW || Math.min(window.innerWidth, 1200) - 32
   const slotW = Math.min(200, Math.floor((stripWidth - seatGap * (seats - 1)) / seats))
-  const compactSeats = slotW < 112
+  // below ~136 px a name next to the avatar gets cut to two letters, so the avatar goes on top of it
+  const compactSeats = slotW < 136
   const fanMax = Math.max(16, slotW - (compactSeats ? 8 : 24))
   const seatMini = Math.min(miniW, Math.round(fanMax * 0.62))
   const deckCards = [...game.deck.slice(1), ...undealt]

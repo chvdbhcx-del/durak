@@ -33,6 +33,7 @@
     --bg: #e8ece9;
     --felt: #d3e0da;
     --felt-glow: #e0ebe5;
+    --menu-glow: #f6faf7;
     --surface: #f5f7f5;
     --raise: #ffffff;
     --line: #c5d1cb;
@@ -58,6 +59,7 @@
   --bg: #e8ece9;
   --felt: #d3e0da;
   --felt-glow: #e0ebe5;
+  --menu-glow: #f6faf7;
   --surface: #f5f7f5;
   --raise: #ffffff;
   --line: #c5d1cb;
@@ -1475,7 +1477,7 @@ button.card[aria-disabled='true'] {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(90% 60% at 50% 22%, var(--felt-glow), transparent 70%), var(--bg);
+  background: radial-gradient(90% 60% at 50% 22%, var(--menu-glow, var(--felt-glow)), transparent 70%), var(--bg);
   overflow-y: auto;
 }
 
@@ -1728,10 +1730,16 @@ button.card[aria-disabled='true'] {
 }
 
 .primary:disabled {
-  opacity: 0.4;
+  /* a quiet plate with readable words, not a faded gold button (white on pale brass failed contrast in the light theme) */
+  background: var(--raise);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
   cursor: not-allowed;
   filter: none;
 }
+/* the table's main button with nothing to press stays a faint plate, as before */
+.main-action.primary:disabled { opacity: 0.45; }
 
 .primary.big.narrow {
   width: auto;
@@ -1746,7 +1754,7 @@ button.card[aria-disabled='true'] {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: max(12px, env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(90% 50% at 50% 0%, var(--felt-glow), transparent 70%), var(--bg);
+  background: radial-gradient(90% 50% at 50% 0%, var(--menu-glow, var(--felt-glow)), transparent 70%), var(--bg);
   overflow-y: auto;
 }
 
@@ -2489,7 +2497,8 @@ button.card[aria-disabled='true'] {
 .bd-name { white-space: nowrap; }
 .bd-bar { height: 8px; border-radius: 999px; background: var(--raise); overflow: hidden; }
 .bd-bar i { display: block; height: 100%; border-radius: 999px; background: var(--good); }
-.bd-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bd-num { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.bd-num small { color: var(--muted); font-weight: 400; font-size: 0.75rem; }
 
 .series-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin: 0 16px 6px; font-size: 0.8125rem; color: var(--muted); }
 .series-strip b { color: var(--fg); margin-left: 2px; }
@@ -3266,7 +3275,8 @@ small,
   padding: 18px 0 max(12px, env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to bottom, transparent, var(--bg) 38%);
 }
-.paste-big { justify-self: center; }
+.paste-big { justify-self: center; display: inline-flex; align-items: center; gap: 8px; }
+.paste-big svg { color: var(--accent); flex: none; }
 .friends-empty .primary { justify-self: center; margin-top: 4px; }
 .leave-sure { margin-left: auto; }
 .name-ask { display: grid; gap: 14px; }
