@@ -142,8 +142,9 @@ export function DeckPicker({ value, onChange }: { value: DeckSize; onChange: (d:
         {decks.map((d) => (
           <Tile key={d.value} group="deck" on={value === d.value} onClick={() => onChange(d.value)} label={`${d.value} карт`}>
             <span className="deck-art" aria-hidden="true">
-              {[0, 1, 2].map((k) => (
-                <span key={k} className="deck-art-card" style={{ translate: `${k * 3}px ${-k * 3}px` }} />
+              {/* the stack is as thick as the deck is big */}
+              {Array.from({ length: d.value === 24 ? 2 : d.value === 36 ? 3 : 5 }, (_, k) => (
+                <span key={k} className="deck-art-card" style={{ translate: `${k * 2.5}px ${-k * 2.5}px` }} />
               ))}
             </span>
             <span className="tile-big">{d.value}</span>

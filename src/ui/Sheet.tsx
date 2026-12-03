@@ -32,7 +32,10 @@ export function Sheet({ title, onClose, children, footer, wide }: Props) {
   }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return onClose()
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        return onClose()
+      }
       // Tab stays inside the sheet while it is open.
       if (e.key !== 'Tab' || !box.current) return
       const items = [...box.current.querySelectorAll<HTMLElement>('button:not([disabled]), input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]

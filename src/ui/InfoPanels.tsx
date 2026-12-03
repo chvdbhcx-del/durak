@@ -146,7 +146,7 @@ function Breakdown({ by }: { by?: Stats['by'] }) {
   if (rows.length === 0) return null
   return (
     <m.div className="breakdown" variants={sheetItem}>
-      <h3>По режимам</h3>
+      <h3>Доля побед</h3>
       {rows.map(({ key, name, t, total }) => (
         <div key={key} className="bd-row">
           <span className="bd-name">{name}</span>
@@ -154,7 +154,7 @@ function Breakdown({ by }: { by?: Stats['by'] }) {
             <m.i initial={{ width: 0 }} animate={{ width: `${(t[0] / total) * 100}%` }} transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }} />
           </span>
           <span className="bd-num">
-            {Math.round((t[0] / total) * 100)}% · {total}
+            {Math.round((t[0] / total) * 100)}% <small>из {total}</small>
           </span>
         </div>
       ))}

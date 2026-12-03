@@ -630,8 +630,9 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
 
   // Keyboard play: ←/→ pick a playable card and Enter plays it, 1–9 play the playable cards in hand order,
   // Enter or Space press the main button, T takes, R reads the table out, Esc drops a choice.
-  const keys = useRef({ hand, playable, onCard, main, take, play, keyCard, readTable })
-  keys.current = { hand, playable, onCard, main, take, play, keyCard, readTable }
+  const choosing = selected !== null || staged.length > 0 || transferPick || keyCard !== null
+  const keys = useRef({ hand, playable, onCard, main, take, play, keyCard, readTable, choosing })
+  keys.current = { hand, playable, onCard, main, take, play, keyCard, readTable, choosing }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
@@ -668,6 +669,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
         e.preventDefault()
         k.play(k.take)
       } else if (e.code === 'Escape') {
+        // a choice in progress is dropped; with nothing chosen, Esc is the app's back (the pause menu)
+        if (k.choosing) e.preventDefault()
         setSelected(null)
         setTransferPick(false)
         setKeyCard(null)
@@ -698,7 +701,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
   const seatGap = seats >= 4 ? 4 : seats === 3 ? 10 : 20
   const stripWidth = stripW || Math.min(window.innerWidth, 1200) - 32
   const slotW = Math.min(200, Math.floor((stripWidth - seatGap * (seats - 1)) / seats))
-  const compactSeats = slotW < 112
+  // below ~136 px a name next to the avatar gets cut to two letters, so the avatar goes on top of it
+  const compactSeats = slotW < 136
   const fanMax = Math.max(16, slotW - (compactSeats ? 8 : 24))
   const seatMini = Math.min(miniW, Math.round(fanMax * 0.62))
   const deckCards = [...game.deck.slice(1), ...undealt]
@@ -716,9 +720,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
           ? focusTransfers && targetPairs.size > 0
             ? 'Покрыть или перевести?'
             : 'Выберите карту на столе'
-          : autoPass
-            ? passLabel
-            : statusText(game, actor, me)
+          : statusText(game, actor, me)
   // The player's own role this round colours the line over the hand: gold to attack, red to defend.
   const myRole = game.over || dealing || mine.out ? '' : me === game.defender ? 'defending' : thrower || me === game.attacker ? 'attacking' : ''
   // Table cards grow when there are only a few pairs, so the felt doesn't sit empty; never past the hand's size.
@@ -1217,7 +1219,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                 <m.div className="result-emblem" aria-hidden="true" initial={{ scale: 0, rotate: -40 }} animate={game.loser === me ? { scale: 1, rotate: [0, -14, 12, -8, 0] } : { scale: [0, 1.25, 1], rotate: 0 }} transition={game.loser === me ? { delay: 0.9, duration: 0.9 } : { delay: 0.8, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
                   {game.loser === null ? '🤝' : game.loser === me ? '🃏' : '🏆'}
                 </m.div>
-                <p className="eyebrow">{series ? (seriesDone ? 'Турнир окончен' : `Партия ${series.played} из ${series.total}`) : 'Партия окончена'}</p>
+                {/* a single game needs no «Партия окончена» over «Вы дурак»; a tournament says where it stands */}
+                {series && <p className="eyebrow">{seriesDone ? 'Турнир окончен' : `Партия ${series.played} из ${series.total}`}</p>}
                 <h2 id="result-title">{seriesDone ? seriesTitle : resultTitle}</h2>
                 <p className="result-sub">
                   {game.loser === null ? 'Последние карты ушли одновременно.' : game.loser === me ? 'Карты остались только у вас. Отыграйтесь.' : `Дураком остался ${game.players[game.loser].name}.`}
