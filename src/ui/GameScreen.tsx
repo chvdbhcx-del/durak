@@ -1219,7 +1219,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                 <m.div className="result-emblem" aria-hidden="true" initial={{ scale: 0, rotate: -40 }} animate={game.loser === me ? { scale: 1, rotate: [0, -14, 12, -8, 0] } : { scale: [0, 1.25, 1], rotate: 0 }} transition={game.loser === me ? { delay: 0.9, duration: 0.9 } : { delay: 0.8, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
                   {game.loser === null ? '🤝' : game.loser === me ? '🃏' : '🏆'}
                 </m.div>
-                <p className="eyebrow">{series ? (seriesDone ? 'Турнир окончен' : `Партия ${series.played} из ${series.total}`) : 'Партия окончена'}</p>
+                {/* a single game needs no «Партия окончена» over «Вы дурак»; a tournament says where it stands */}
+                {series && <p className="eyebrow">{seriesDone ? 'Турнир окончен' : `Партия ${series.played} из ${series.total}`}</p>}
                 <h2 id="result-title">{seriesDone ? seriesTitle : resultTitle}</h2>
                 <p className="result-sub">
                   {game.loser === null ? 'Последние карты ушли одновременно.' : game.loser === me ? 'Карты остались только у вас. Отыграйтесь.' : `Дураком остался ${game.players[game.loser].name}.`}
