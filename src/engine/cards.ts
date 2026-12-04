@@ -1,3 +1,4 @@
+import { tr } from '../ui/i18n'
 export type Suit = 'S' | 'H' | 'D' | 'C'
 export const SUITS: Suit[] = ['S', 'H', 'D', 'C']
 
@@ -10,35 +11,35 @@ export interface Card {
 
 export type DeckSize = 24 | 36 | 52
 
-export const SUIT_NAME: Record<Suit, string> = { S: 'пики', H: 'черви', D: 'бубны', C: 'трефы' }
+export const SUIT_NAME: Record<Suit, string> = { S: tr('пики'), H: tr('черви'), D: tr('бубны'), C: tr('трефы') }
 export const isRed = (s: Suit) => s === 'H' || s === 'D'
 
-const FACE: Record<number, string> = { 11: 'В', 12: 'Д', 13: 'К', 14: 'Т' }
+const FACE: Record<number, string> = { 11: tr('В'), 12: tr('Д'), 13: tr('К'), 14: tr('Т') }
 export const rankLabel = (r: number) => FACE[r] ?? String(r)
 
 /** Suits in the genitive, as a card is named aloud: «туз пик», «дама червей». */
-export const SUIT_OF: Record<Suit, string> = { S: 'пик', H: 'червей', D: 'бубен', C: 'треф' }
+export const SUIT_OF: Record<Suit, string> = { S: tr('пик'), H: tr('червей'), D: tr('бубен'), C: tr('треф') }
 type Case = 'nom' | 'acc' | 'ins'
 // Ranks as words: nominative, accusative, instrumental («кроет даму тузом»).
 const RANK_WORDS: Record<number, [string, string, string]> = {
-  2: ['двойка', 'двойку', 'двойкой'],
-  3: ['тройка', 'тройку', 'тройкой'],
-  4: ['четвёрка', 'четвёрку', 'четвёркой'],
-  5: ['пятёрка', 'пятёрку', 'пятёркой'],
-  6: ['шестёрка', 'шестёрку', 'шестёркой'],
-  7: ['семёрка', 'семёрку', 'семёркой'],
-  8: ['восьмёрка', 'восьмёрку', 'восьмёркой'],
-  9: ['девятка', 'девятку', 'девяткой'],
-  10: ['десятка', 'десятку', 'десяткой'],
-  11: ['валет', 'валета', 'валетом'],
-  12: ['дама', 'даму', 'дамой'],
-  13: ['король', 'короля', 'королём'],
-  14: ['туз', 'туза', 'тузом'],
+  2: [tr('двойка'), tr('двойку'), tr('двойкой')],
+  3: [tr('тройка'), tr('тройку'), tr('тройкой')],
+  4: [tr('четвёрка'), tr('четвёрку'), tr('четвёркой')],
+  5: [tr('пятёрка'), tr('пятёрку'), tr('пятёркой')],
+  6: [tr('шестёрка'), tr('шестёрку'), tr('шестёркой')],
+  7: [tr('семёрка'), tr('семёрку'), tr('семёркой')],
+  8: [tr('восьмёрка'), tr('восьмёрку'), tr('восьмёркой')],
+  9: [tr('девятка'), tr('девятку'), tr('девяткой')],
+  10: [tr('десятка'), tr('десятку'), tr('десяткой')],
+  11: [tr('валет'), tr('валета'), tr('валетом')],
+  12: [tr('дама'), tr('даму'), tr('дамой')],
+  13: [tr('король'), tr('короля'), tr('королём')],
+  14: [tr('туз'), tr('туза'), tr('тузом')],
 }
 /** A card's name for screen readers: «дама червей», or «даму червей» / «дамой червей» in other cases. */
 export function spokenCard(c: Pick<Card, 'rank' | 'suit'>, grammaticalCase: Case = 'nom'): string {
   const words = RANK_WORDS[c.rank]
-  if (!words) return 'карта'
+  if (!words) return tr('карта')
   return `${words[['nom', 'acc', 'ins'].indexOf(grammaticalCase)]} ${SUIT_OF[c.suit]}`
 }
 

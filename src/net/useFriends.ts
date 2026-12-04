@@ -1,3 +1,4 @@
+import { tr } from '../ui/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type Friend, friendId, Inbox, type InboxMsg, loadFriends, saveFriends } from './friends'
 
@@ -90,8 +91,8 @@ export function useFriends(name: string, server: string): Friends {
       if (id === fid || listRef.current.some((f) => f.id === id)) return
       update([...listRef.current, { id, name: friendName }])
       // Let them know, so they can add us back and invitations work both ways.
-      inbox.current?.send(id, { t: 'friend', fid, name: nameRef.current.trim().slice(0, 16) || 'Игрок' })
-      say(`${friendName} в друзьях`)
+      inbox.current?.send(id, { t: 'friend', fid, name: nameRef.current.trim().slice(0, 16) || tr('Игрок') })
+      say(tr`${friendName} в друзьях`)
     },
     [fid, say],
   )
@@ -108,7 +109,7 @@ export function useFriends(name: string, server: string): Friends {
   }, [])
 
   const invite = useCallback(async (id: string, code: string, srv: string) => {
-    const ok = (await inbox.current?.send(id, { t: 'invite', fid, name: nameRef.current.trim().slice(0, 16) || 'Игрок', code, server: srv.trim() || undefined })) ?? false
+    const ok = (await inbox.current?.send(id, { t: 'invite', fid, name: nameRef.current.trim().slice(0, 16) || tr('Игрок'), code, server: srv.trim() || undefined })) ?? false
     setHere((h) => ({ ...h, [id]: ok }))
     return ok
   }, [fid])

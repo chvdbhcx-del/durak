@@ -1,3 +1,4 @@
+import { enPlural, lang, tr } from './i18n'
 import { AnimatePresence, LayoutGroup, m, useDragControls, type DragControls, type PanInfo } from 'framer-motion'
 import { Coin, Payout } from './Money'
 import { formatCoins, type PayoutInfo, type Wager } from './wallet'
@@ -370,33 +371,33 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
     const c = game.lastCaught
     if (c && JSON.stringify(c) !== JSON.stringify(before.lastCaught)) {
       const by = game.players[c.by].name
-      show(c.player === me ? `${by} ${past(by, 'заметил', 'заметила')} обман! Вы берёте и больше не мухлюете` : c.by === me ? `Поймали! ${game.players[c.player].name} берёт и больше не мухлюет` : `${by} ${past(by, 'поймал', 'поймала')} ${game.players[c.player].name} на обмане`, c.player === me ? 'bad' : 'good')
+      show(c.player === me ? tr`${by} ${past(by, tr('заметил'), tr('заметила'))} обман! Вы берёте и больше не мухлюете` : c.by === me ? tr`Поймали! ${game.players[c.player].name} берёт и больше не мухлюет` : tr`${by} ${past(by, tr('поймал'), tr('поймала'))} ${game.players[c.player].name} на обмане`, c.player === me ? 'bad' : 'good')
     }
     if (game.falseAlarm && JSON.stringify(game.falseAlarm) !== JSON.stringify(before.falseAlarm)) {
       const by = game.players[game.falseAlarm.by].name
-      show(game.falseAlarm.by === me ? 'Всё честно' : `${by} ${past(by, 'ошибся', 'ошиблась')}, всё честно`, 'info')
+      show(game.falseAlarm.by === me ? tr('Всё честно') : tr`${by} ${past(by, tr('ошибся'), tr('ошиблась'))}, всё честно`, 'info')
     }
     const a = game.lastAction
     if (a && JSON.stringify(a) !== JSON.stringify(before.lastAction)) {
       // A throw of my own already made its sound when the cards were put down.
       if (['attack', 'defend', 'bluff', 'transfer', 'throw'].includes(a.action.type) && !(a.player === me && a.action.type === 'throw')) playCard()
       const who = game.players[a.player]
-      if (a.action.type === 'transfer') show(a.player === me ? 'Вы перевели' : `${who.name} переводит`, 'info')
+      if (a.action.type === 'transfer') show(a.player === me ? tr('Вы перевели') : tr`${who.name} переводит`, 'info')
       // Someone else taking already shows in their bubble and role, so it gets no banner of its own.
     }
-    if (before.table.length > 0 && game.table.length === 0 && game.lastRound?.end === 'beaten') show('Бито', 'info')
+    if (before.table.length > 0 && game.table.length === 0 && game.lastRound?.end === 'beaten') show(tr('Бито'), 'info')
     // A short speech bubble over the seat that just spoke, as at a real table.
     if (a && JSON.stringify(a) !== JSON.stringify(before.lastAction) && a.player !== me) {
-      const word = a.action.type === 'take' ? 'Беру' : a.action.type === 'pass' ? (game.table.length === 0 ? 'Бито' : 'Пас') : null
+      const word = a.action.type === 'take' ? tr('Беру') : a.action.type === 'pass' ? (game.table.length === 0 ? tr('Бито') : tr('Пас')) : null
       if (word) setBubble({ seat: a.player, text: word, key: Date.now() })
     }
     if (currentActor(game) === me && currentActor(before) !== me) tap('light')
     // The same news for screen readers, which can't watch the cards fly.
     const said: string[] = []
     if (a && JSON.stringify(a) !== JSON.stringify(before.lastAction)) said.push(describeMove(game, before, a.player, a.action, me))
-    if (before.table.length > 0 && game.table.length === 0 && game.lastRound) said.push(game.lastRound.end === 'beaten' ? 'Бито' : game.lastRound.defender === me ? 'Вы забрали карты' : `${game.players[game.lastRound.defender].name} ${past(game.players[game.lastRound.defender].name, 'забрал', 'забрала')} карты`)
-    if (game.over) said.push(game.loser === me ? 'Вы остались дураком' : game.loser === null ? 'Ничья' : `Дурак: ${game.players[game.loser].name}`)
-    else if (currentActor(game) === me && currentActor(before) !== me) said.push('Ваш ход')
+    if (before.table.length > 0 && game.table.length === 0 && game.lastRound) said.push(game.lastRound.end === 'beaten' ? tr('Бито') : game.lastRound.defender === me ? tr('Вы забрали карты') : tr`${game.players[game.lastRound.defender].name} ${past(game.players[game.lastRound.defender].name, tr('забрал'), tr('забрала'))} карты`)
+    if (game.over) said.push(game.loser === me ? tr('Вы остались дураком') : game.loser === null ? tr('Ничья') : tr`Дурак: ${game.players[game.loser].name}`)
+    else if (currentActor(game) === me && currentActor(before) !== me) said.push(tr('Ваш ход'))
     if (said.length) setAnnounce(said.filter(Boolean).join('. '))
     setSelected(null)
     setTransferPick(false)
@@ -592,7 +593,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
 
   const take = legal.find((a) => a.type === 'take')
   const pass = legal.find((a) => a.type === 'pass')
-  const passLabel = game.taking ? 'Пусть берёт' : me === game.attacker ? 'Бито' : 'Пас'
+  const passLabel = game.taking ? tr('Пусть берёт') : me === game.attacker ? tr('Бито') : tr('Пас')
   const myTurn = actor === me && !game.over
   // "Беру" is only the loud red button when there is nothing to cover with; otherwise it is a quiet outline.
   const canCover = legal.some((a) => a.type === 'defend' || a.type === 'transfer')
@@ -602,12 +603,12 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
   const autoMs = canAccuse ? 2200 : 800
   const main: { label: string; tone: 'primary' | 'danger' | 'quiet'; onClick?: () => void } =
     staged[0]?.type === 'transfer'
-      ? { label: 'Перевести', tone: 'primary', onClick: confirm }
+      ? { label: tr('Перевести'), tone: 'primary', onClick: confirm }
       : take && myTurn
-          ? { label: 'Беру', tone: canCover ? 'quiet' : 'danger', onClick: () => play(take) }
+          ? { label: tr('Беру'), tone: canCover ? 'quiet' : 'danger', onClick: () => play(take) }
           : pass && myTurn
             ? { label: passLabel, tone: 'primary', onClick: () => play(pass) }
-            : { label: myTurn ? 'Ваш ход' : game.over ? 'Конец' : 'Ждём', tone: 'primary' }
+            : { label: myTurn ? tr('Ваш ход') : game.over ? tr('Конец') : tr('Ждём'), tone: 'primary' }
   const autoRef = useRef(main.onClick)
   autoRef.current = main.onClick
   useEffect(() => {
@@ -707,19 +708,19 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
   const seatMini = Math.min(miniW, Math.round(fanMax * 0.62))
   const deckCards = [...game.deck.slice(1), ...undealt]
   const status = unlinked
-    ? 'Ждём связь…'
+    ? tr('Ждём связь…')
     : hurry && actor === me
-      ? 'Ход за вас через 10 с'
+      ? tr('Ход за вас через 10 с')
       : dealing
-    ? 'Раздача…'
+    ? tr('Раздача…')
     : staged.length
       ? planText(staged, game)
       : transferPick
-        ? 'Какой картой перевести?'
+        ? tr('Какой картой перевести?')
         : selected
           ? focusTransfers && targetPairs.size > 0
-            ? 'Покрыть или перевести?'
-            : 'Выберите карту на столе'
+            ? tr('Покрыть или перевести?')
+            : tr('Выберите карту на столе')
           : statusText(game, actor, me)
   // The player's own role this round colours the line over the hand: gold to attack, red to defend.
   const myRole = game.over || dealing || mine.out ? '' : me === game.defender ? 'defending' : thrower || me === game.attacker ? 'attacking' : ''
@@ -729,8 +730,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
   const seriesDone = !!series && series.played >= series.total
   const worst = series ? Math.max(...series.fools) : 0
   const losers = series ? game.players.filter((_, i) => series.fools[i] === worst) : []
-  const seriesTitle = !seriesDone ? '' : losers.length > 1 ? 'Ничья в турнире' : losers[0].id === me ? 'Турнир проигран' : 'Вы выиграли турнир'
-  const resultTitle = game.loser === null ? 'Ничья' : game.loser === me ? 'Вы дурак' : 'Вы не дурак'
+  const seriesTitle = !seriesDone ? '' : losers.length > 1 ? tr('Ничья в турнире') : losers[0].id === me ? tr('Турнир проигран') : tr('Вы выиграли турнир')
+  const resultTitle = game.loser === null ? tr('Ничья') : game.loser === me ? tr('Вы дурак') : tr('Вы не дурак')
 
   return (
     <m.main
@@ -742,42 +743,42 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
       transition={{ duration: 0.3 }}
     >
       <m.header className="bar" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <span className="chips" title={`${game.options.deckSize} карт`}>
+        <span className="chips" title={tr`${game.options.deckSize} карт`}>
           {/* the usual game needs no chip; only the transfer rules are worth a reminder */}
           {game.options.mode === 'perevodnoy' && (
             <m.span className="chip" {...fade}>
-              Переводной
+              {tr('Переводной')}
             </m.span>
           )}
-          <span className={`chip trump-chip ${isRed(game.trump) ? 'red' : ''}`} role="img" aria-label={`Козырь: ${SUIT_NAME[game.trump]}`}>
+          <span className={`chip trump-chip ${isRed(game.trump) ? 'red' : ''}`} role="img" aria-label={tr`Козырь: ${SUIT_NAME[game.trump]}`}>
             <SuitIcon suit={game.trump} size={14} />
           </span>
           {game.options.cheat && (
             <m.span className="chip warn" {...fade}>
-              Шулер
+              {tr('Шулер')}
             </m.span>
           )}
           {wager && (
-            <m.span className="chip stake-chip" {...fade} title="Ставка на партию">
+            <m.span className="chip stake-chip" {...fade} title={tr("Ставка на партию")}>
               <Coin size={13} />
               {formatCoins(wager.stake)}
             </m.span>
           )}
           {room?.code && (
-            <span className="chip" title="Код комнаты">
+            <span className="chip" title={tr("Код комнаты")}>
               {room.code}
             </span>
           )}
         </span>
         <span className="bar-buttons">
         {onEmote && (
-          <m.button type="button" className="icon" aria-label="Смайлики" aria-expanded={emoteOpen} whileTap={{ scale: 0.9 }} onClick={() => setEmoteOpen((o) => !o)}>
+          <m.button type="button" className="icon" aria-label={tr("Смайлики")} aria-expanded={emoteOpen} whileTap={{ scale: 0.9 }} onClick={() => setEmoteOpen((o) => !o)}>
             <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>
               🙂
             </span>
           </m.button>
         )}
-        <m.button type="button" className="icon" aria-label="Меню" whileTap={{ scale: 0.9 }} onClick={onOpenSettings}>
+        <m.button type="button" className="icon" aria-label={tr("Меню")} whileTap={{ scale: 0.9 }} onClick={onOpenSettings}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path fill="currentColor" d="M4 6.5h16a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2zm0 4.5h16a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2zm0 4.5h16a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2z" />
           </svg>
@@ -789,16 +790,16 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
       </p>
       {/* For screen readers and keyboards (also the R key): the whole table in words. Hidden until focused. */}
       <button type="button" className="sr-only read-table" onClick={readTable}>
-        Прочитать стол
+        {tr('Прочитать стол')}
       </button>
       {series && !game.over && (
-        <m.div className="series-strip" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} aria-label="Счёт турнира">
+        <m.div className="series-strip" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} aria-label={tr("Счёт турнира")}>
           <span>
-            Турнир · {Math.min(series.played + 1, series.total)} из {series.total}
+            {tr('Турнир · ')} {Math.min(series.played + 1, series.total)} {tr(' из ')} {series.total}
           </span>
           {game.players.map((p, i) => (
             <span key={p.id} className={series.fools[i] === worst && worst > 0 ? 'last' : ''}>
-              {i === me ? 'Вы' : p.name} <b>{series.fools[i]}</b>
+              {i === me ? tr('Вы') : p.name} <b>{series.fools[i]}</b>
             </span>
           ))}
         </m.div>
@@ -810,14 +811,14 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
         <section
           ref={stripRef}
           className={`opponents ${compactSeats ? 'compact' : ''}`}
-          aria-label="Соперники"
+          aria-label={tr("Соперники")}
           style={{ ['--seats' as string]: seats, ['--slot' as string]: `${slotW}px`, ['--seat-gap' as string]: `${seatGap}px`, ['--mini' as string]: `${seatMini}px` }}
         >
           <AnimatePresence initial>
             {opponents.map((p, idx) => {
               const cards = p.hand.filter((c) => !hiddenIds.has(c.id))
               const step = cards.length > 1 ? Math.min(seatMini * 0.42, (Math.min(seatMini * 2.6, fanMax) - seatMini) / (cards.length - 1)) : 0
-              const role = p.out ? 'Вышел' : dealing ? null : p.id === game.defender ? (game.taking ? 'Берёт' : 'Отбивается') : p.id === game.attacker ? 'Атакует' : null
+              const role = p.out ? tr('Вышел') : dealing ? null : p.id === game.defender ? (game.taking ? tr('Берёт') : tr('Отбивается')) : p.id === game.attacker ? tr('Атакует') : null
               const isTransferTarget = dragging !== null && focusTransfers && transferSeat === p.id
               const seatInfo = room?.roster?.find((r) => r.seat === p.id)
               const gone = !!seatInfo?.off || !!seatInfo?.away
@@ -839,8 +840,8 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                     </m.span>
                     <span className="seat-name">{p.name}</span>
                     {seatInfo && gone && (
-                      <span className="seat-off" title={seatInfo.off ? 'Нет связи' : 'Свернул игру'}>
-                        {seatInfo.off ? (p.human ? 'нет связи' : 'бот за него') : 'свернул'}
+                      <span className="seat-off" title={seatInfo.off ? tr('Нет связи') : tr('Свернул игру')}>
+                        {seatInfo.off ? (p.human ? tr('нет связи') : tr('бот за него')) : tr('свернул')}
                       </span>
                     )}
                     {friends && room && p.human && (() => {
@@ -848,7 +849,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                       if (!fid || fid === friends.fid) return null
                       const mine = friends.isFriend(fid)
                       return (
-                        <button type="button" className={`seat-add ${mine ? 'done' : ''}`} aria-label={mine ? `${p.name} уже в друзьях` : `Добавить ${p.name} в друзья`} disabled={mine} onClick={() => friends.add(fid, p.name)}>
+                        <button type="button" className={`seat-add ${mine ? 'done' : ''}`} aria-label={mine ? tr`${p.name} уже в друзьях` : tr`Добавить ${p.name} в друзья`} disabled={mine} onClick={() => friends.add(fid, p.name)}>
                           {mine ? '✓' : '+'}
                         </button>
                       )
@@ -869,7 +870,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                     </AnimatePresence>
                     <AnimatePresence>
                       {botThinking && actor === p.id && (
-                        <m.span key="think" className="thinking" role="img" aria-label="думает" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>
+                        <m.span key="think" className="thinking" role="img" aria-label={tr("думает")} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }}>
                           {[0, 1, 2].map((i) => (
                             <m.i key={i} animate={{ y: [0, -3, 0], opacity: [0.35, 1, 0.35] }} transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }} />
                           ))}
@@ -889,7 +890,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                   <AnimatePresence mode="wait" initial={false}>
                     <m.span key={isTransferTarget ? 'transfer' : role ?? 'wait'} className={`role ${role || isTransferTarget ? '' : 'empty'} ${roleKind(role)}`} title={role ?? undefined} {...fade}>
                       {isTransferTarget ? (
-                        compactSeats ? 'Сюда' : 'Перевести сюда'
+                        compactSeats ? tr('Сюда') : tr('Перевести сюда')
                       ) : role ? (
                         <>
                           <RoleIcon role={role} />
@@ -907,7 +908,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
         <m.section
           className={`felt ${tableTarget ? 'drop-ok' : ''} ${tableTarget && hot === 'table' ? 'drop-hot' : ''}`}
           data-drop="table"
-          aria-label="Стол"
+          aria-label={tr("Стол")}
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
@@ -922,7 +923,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
               })}
               <AnimatePresence>
                 {game.deck.length === 0 && !dealing && (
-                  <m.span className="trump-ghost" role="img" aria-label={`Козырь: ${SUIT_NAME[game.trump]}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 0.35, scale: 1 }} exit={{ opacity: 0 }}>
+                  <m.span className="trump-ghost" role="img" aria-label={tr`Козырь: ${SUIT_NAME[game.trump]}`} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 0.35, scale: 1 }} exit={{ opacity: 0 }}>
                     <SuitIcon suit={game.trump} size="100%" />
                   </m.span>
                 )}
@@ -953,7 +954,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                   onClick={onPair}
                   role={onPair ? 'button' : undefined}
                   tabIndex={onPair ? 0 : undefined}
-                  aria-label={target ? `Покрыть: ${spokenCard(pair.attack, 'acc')}` : accusable ? 'Обвинить в обмане' : onPair ? 'Вернуть карту в руку' : undefined}
+                  aria-label={target ? tr`Покрыть: ${spokenCard(pair.attack, 'acc')}` : accusable ? tr('Обвинить в обмане') : onPair ? tr('Вернуть карту в руку') : undefined}
                   onKeyDown={onPair ? (e) => (e.key === 'Enter' || e.key === ' ') && onPair() : undefined}
                   animate={target && !dragging ? { y: [0, -4, 0] } : { y: 0, scale: target && hot === `pair-${i}` ? 1.06 : 1 }}
                   transition={target && !dragging ? { duration: 1, repeat: Infinity, ease: 'easeInOut' } : { type: 'spring', stiffness: 400, damping: 30 }}
@@ -972,7 +973,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                   layout
                   data-drop="transfer"
                   className={`transfer-slot ${(focusTransfers && (dragging || selected)) || transferPick ? 'target' : ''} ${hot === 'transfer' ? 'drop-hot' : ''}`}
-                  aria-label="Перевести: положите карту того же достоинства"
+                  aria-label={tr("Перевести: положите карту того же достоинства")}
                   onClick={useTransferSlot}
                   initial={{ opacity: 0, scale: 0.85 }}
                   animate={{ opacity: 1, scale: hot === 'transfer' ? 1.06 : 1 }}
@@ -983,14 +984,14 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                   <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
                     <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M12 5v14M5 12h14" />
                   </svg>
-                  <span>Перевести</span>
+                  <span>{tr('Перевести')}</span>
                 </m.button>
               )}
             </AnimatePresence>
           </div>
 
           {game.options.cheat && me !== game.defender && game.players[me]?.human && !game.taking && !game.over && view.table.some((p) => p.defense) && !accuseKnown() && (
-            <span className="cheat-hint">Подозрительная карта? Нажмите на неё</span>
+            <span className="cheat-hint">{tr('Подозрительная карта? Нажмите на неё')}</span>
           )}
 
           <div className="discard-zone">
@@ -1023,7 +1024,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
           </AnimatePresence>
         </m.section>
 
-        <section ref={meRef} className={`me ${myTurn ? 'turn' : ''} ${myRole} ${unlinked ? 'locked' : ''} ${hurry && actor === me ? 'hurry' : ''}`} aria-label="Ваши карты" aria-busy={unlinked}>
+        <section ref={meRef} className={`me ${myTurn ? 'turn' : ''} ${myRole} ${unlinked ? 'locked' : ''} ${hurry && actor === me ? 'hurry' : ''}`} aria-label={tr("Ваши карты")} aria-busy={unlinked}>
           <div ref={controlsRef} className="controls">
             {clock(me)}
             <AnimatePresence mode="wait" initial={false}>
@@ -1034,13 +1035,13 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
             <div className="buttons">
               <AnimatePresence>
                 {staged.length > 0 ? (
-                  <m.button key="cancel" type="button" className="icon cancel" aria-label="Вернуть карты в руку" whileTap={{ scale: 0.9 }} onClick={() => setPlan([])} {...pop}>
+                  <m.button key="cancel" type="button" className="icon cancel" aria-label={tr("Вернуть карты в руку")} whileTap={{ scale: 0.9 }} onClick={() => setPlan([])} {...pop}>
                     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                       <path fill="currentColor" d="M6.3 6.3a1 1 0 0 1 1.4 0L12 10.6l4.3-4.3a1 1 0 1 1 1.4 1.4L13.4 12l4.3 4.3a1 1 0 0 1-1.4 1.4L12 13.4l-4.3 4.3a1 1 0 0 1-1.4-1.4l4.3-4.3-4.3-4.3a1 1 0 0 1 0-1.4z" />
                     </svg>
                   </m.button>
                 ) : undoShown && onUndo ? (
-                  <m.button key="undo" type="button" className="icon cancel undo" aria-label="Отменить ход" whileTap={{ scale: 0.9 }} onClick={() => (tap('light'), setUndoShown(false), onUndo())} {...pop}>
+                  <m.button key="undo" type="button" className="icon cancel undo" aria-label={tr("Отменить ход")} whileTap={{ scale: 0.9 }} onClick={() => (tap('light'), setUndoShown(false), onUndo())} {...pop}>
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                       <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M9 7 5 11l4 4M5 11h9a5 5 0 0 1 0 10h-2" />
                     </svg>
@@ -1184,7 +1185,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                 key={e}
                 type="button"
                 role="menuitem"
-                aria-label={`Смайлик ${e}`}
+                aria-label={tr`Смайлик ${e}`}
                 whileTap={{ scale: 0.8 }}
                 whileHover={{ scale: 1.15 }}
                 onClick={() => {
@@ -1220,14 +1221,14 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                   {game.loser === null ? '🤝' : game.loser === me ? '🃏' : '🏆'}
                 </m.div>
                 {/* a single game needs no «Партия окончена» over «Вы дурак»; a tournament says where it stands */}
-                {series && <p className="eyebrow">{seriesDone ? 'Турнир окончен' : `Партия ${series.played} из ${series.total}`}</p>}
+                {series && <p className="eyebrow">{seriesDone ? tr('Турнир окончен') : tr`Партия ${series.played} из ${series.total}`}</p>}
                 <h2 id="result-title">{seriesDone ? seriesTitle : resultTitle}</h2>
                 <p className="result-sub">
-                  {game.loser === null ? 'Последние карты ушли одновременно.' : game.loser === me ? 'Карты остались только у вас. Отыграйтесь.' : `Дураком остался ${game.players[game.loser].name}.`}
+                  {game.loser === null ? tr('Последние карты ушли одновременно.') : game.loser === me ? tr('Карты остались только у вас. Отыграйтесь.') : tr`Дураком остался ${game.players[game.loser].name}.`}
                 </p>
                 {payout && <Payout delta={payout.delta} balance={payout.balance} onRefill={onRefill} />}
                 {series && (
-                  <ul className="series-board" aria-label="Счёт турнира">
+                  <ul className="series-board" aria-label={tr("Счёт турнира")}>
                     {game.players.map((p, i) => (
                       <li key={p.id} className={series.fools[i] === Math.max(...series.fools) && series.fools[i] > 0 ? 'last' : ''}>
                         <span>{p.name}</span>
@@ -1239,7 +1240,7 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                 <div className={`result-actions ${onToLobby ? 'three' : ''}`}>
                   {onPlayAgain ? (
                     <m.button type="button" className="primary" whileTap={{ scale: 0.95 }} autoFocus onClick={onPlayAgain}>
-                      {series ? (seriesDone ? 'Новый турнир' : 'Следующая партия') : 'Ещё партию'}
+                      {series ? (seriesDone ? tr('Новый турнир') : tr('Следующая партия')) : tr('Ещё партию')}
                       {!!nextStake && (
                         <span className="again-stake">
                           · <Coin size={14} />
@@ -1248,14 +1249,14 @@ export function GameScreen({ game, me, act, paused, botDelay: baseDelay, onBotTu
                       )}
                     </m.button>
                   ) : (
-                    <span className="muted">Ждём, когда хост начнёт новую партию</span>
+                    <span className="muted">{tr('Ждём, когда хост начнёт новую партию')}</span>
                   )}
                   <m.button type="button" className="ghost" whileTap={{ scale: 0.95 }} onClick={onExit}>
-                    {onToLobby ? 'Выйти' : 'В меню'}
+                    {onToLobby ? tr('Выйти') : tr('В меню')}
                   </m.button>
                   {onToLobby && (
                     <m.button type="button" className="ghost" whileTap={{ scale: 0.95 }} onClick={onToLobby}>
-                      В комнату
+                      {tr('В комнату')}
                     </m.button>
                   )}
                 </div>
@@ -1376,8 +1377,8 @@ function HandSlot({ id, registry, children, ...props }: { id: string; registry: 
 
 function planText(plan: Action[], g: GameState): string {
   const first = plan[0]
-  if (first.type === 'transfer') return 'Перевести ход дальше?'
-  return g.table.length ? 'Подтвердите' : ''
+  if (first.type === 'transfer') return tr('Перевести ход дальше?')
+  return g.table.length ? tr('Подтвердите') : ''
 }
 
 /** Who would defend after a transfer: the next player still in the game. */
@@ -1397,65 +1398,65 @@ function defenseHint(g: GameState, c: Card, playable: boolean, me: number) {
 }
 
 function statusText(g: GameState, actor: number | null, me: number): string {
-  if (g.over) return 'Партия окончена'
-  if (g.players[me].out) return 'Вы вышли из игры. Остальные доигрывают'
+  if (g.over) return tr('Партия окончена')
+  if (g.players[me].out) return tr('Вы вышли из игры. Остальные доигрывают')
   if (actor === me) {
     const legal = legalActions(g, me)
-    if (g.table.length === 0) return 'Ваш ход: выберите карту'
+    if (g.table.length === 0) return tr('Ваш ход: выберите карту')
     if (g.defender === me && !g.taking) {
-      if (!legal.some((a) => a.type === 'defend' || a.type === 'transfer')) return 'Отбиться нечем: берите'
-      return legal.some((a) => a.type === 'transfer') ? 'Покройте, переведите или берите' : 'Покройте карты или берите'
+      if (!legal.some((a) => a.type === 'defend' || a.type === 'transfer')) return tr('Отбиться нечем: берите')
+      return legal.some((a) => a.type === 'transfer') ? tr('Покройте, переведите или берите') : tr('Покройте карты или берите')
     }
     const canAdd = legal.some((a) => a.type === 'attack')
-    if (g.taking) return canAdd ? 'Можно подкинуть' : 'Подкинуть нечего'
-    if (!canAdd) return 'Подкинуть нечего'
-    return g.attacker === me ? 'Подкиньте или «Бито»' : 'Подкиньте или «Пас»'
+    if (g.taking) return canAdd ? tr('Можно подкинуть') : tr('Подкинуть нечего')
+    if (!canAdd) return tr('Подкинуть нечего')
+    return g.attacker === me ? tr('Подкиньте или «Бито»') : tr('Подкиньте или «Пас»')
   }
   // Throwing in doesn't wait for a turn: say so while the defender is still covering.
-  if (actor !== null && actor !== me && legalActions(g, me).some((a) => a.type === 'attack')) return 'Можно подкинуть'
+  if (actor !== null && actor !== me && legalActions(g, me).some((a) => a.type === 'attack')) return tr('Можно подкинуть')
   // Whose turn it is already shows on the seats, so only the player's own moves need words.
   return ''
 }
 
-const cardName = (c: Card | undefined, grammaticalCase: 'nom' | 'acc' | 'ins' = 'acc') => (c ? spokenCard(c, grammaticalCase) : 'карту')
+const cardName = (c: Card | undefined, grammaticalCase: 'nom' | 'acc' | 'ins' = 'acc') => (c ? spokenCard(c, grammaticalCase) : tr('карту'))
 
 /** One move in words, for screen readers: «Лиса кроет восьмёрку пик тузом пик». */
 function describeMove(g: GameState, before: GameState, player: number, a: Action, me: number): string {
   const you = player === me
-  const who = you ? 'Вы' : g.players[player].name
+  const who = you ? tr('Вы') : g.players[player].name
   const verb = (one: string, yours: string) => `${who} ${you ? yours : one}`
   const find = (id: string) => before.players[player].hand.find((c) => c.id === id)
   switch (a.type) {
     case 'attack':
-      return before.table.length === 0 ? `${verb('ходит', 'ходите')} ${cardName(find(a.cardId), 'ins')}` : `${verb('подкидывает', 'подкидываете')} ${cardName(find(a.cardId))}`
+      return before.table.length === 0 ? `${verb(tr('ходит'), tr('ходите'))} ${cardName(find(a.cardId), 'ins')}` : `${verb(tr('подкидывает'), tr('подкидываете'))} ${cardName(find(a.cardId))}`
     case 'throw':
-      return `${verb(before.table.length === 0 ? 'ходит' : 'подкидывает', before.table.length === 0 ? 'ходите' : 'подкидываете')}: ${a.cardIds.map((id) => cardName(find(id), 'nom')).join(', ')}`
+      return `${verb(before.table.length === 0 ? tr('ходит') : tr('подкидывает'), before.table.length === 0 ? tr('ходите') : tr('подкидываете'))}: ${a.cardIds.map((id) => cardName(find(id), 'nom')).join(', ')}`
     case 'defend':
     case 'bluff':
-      return `${verb('кроет', 'кроете')} ${cardName(before.table[a.pair]?.attack)} ${cardName(find(a.cardId), 'ins')}`
+      return `${verb(tr('кроет'), tr('кроете'))} ${cardName(before.table[a.pair]?.attack)} ${cardName(find(a.cardId), 'ins')}`
     case 'transfer':
-      return `${verb('переводит', 'переводите')} ${cardName(find(a.cardId), 'ins')}`
+      return `${verb(tr('переводит'), tr('переводите'))} ${cardName(find(a.cardId), 'ins')}`
     case 'take':
-      return verb('берёт', 'берёте')
+      return verb(tr('берёт'), tr('берёте'))
     case 'pass':
-      return `${who}: ${before.table.length > 0 && before.table.every((p) => p.defense) && player === before.attacker ? 'бито' : 'пас'}`
+      return `${who}: ${before.table.length > 0 && before.table.every((p) => p.defense) && player === before.attacker ? tr('бито') : tr('пас')}`
     case 'accuse':
-      return verb('обвиняет в обмане', 'обвиняете в обмане')
+      return verb(tr('обвиняет в обмане'), tr('обвиняете в обмане'))
   }
 }
 
 function roleKind(role: string | null): string {
-  return role === 'Атакует' ? 'attack' : role === 'Отбивается' ? 'defend' : role === 'Берёт' ? 'take' : role === 'Вышел' ? 'gone' : ''
+  return role === tr('Атакует') ? 'attack' : role === tr('Отбивается') ? 'defend' : role === tr('Берёт') ? 'take' : role === tr('Вышел') ? 'gone' : ''
 }
 
 /** A small mark for a seat's role, which still shows where the word doesn't fit (a phone on its side, six players). */
 function RoleIcon({ role }: { role: string }) {
   const d =
-    role === 'Атакует'
+    role === tr('Атакует')
       ? 'M14.5 4H20v5.5L10 19.5 7.5 17l-2 2L4 17.5l2-2L3.5 13zM6 14l4 4'
-      : role === 'Отбивается'
+      : role === tr('Отбивается')
         ? 'M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'
-        : role === 'Берёт'
+        : role === tr('Берёт')
           ? 'M12 4v12m-5-5 5 5 5-5M5 20h14'
           : 'M5 12.5 10 17 19 7'
   return (
@@ -1467,17 +1468,17 @@ function RoleIcon({ role }: { role: string }) {
 
 /** Everything on the table in words, for the «Прочитать стол» button. */
 export function tableSummary(g: GameState, me: number): string {
-  const n = (k: number, one: string, few: string, many: string) => `${k} ${k % 10 === 1 && k % 100 !== 11 ? one : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? few : many}`
-  const parts = [`Козырь: ${SUIT_NAME[g.trump]}`]
-  parts.push(g.deck.length ? `в колоде ${n(g.deck.length, 'карта', 'карты', 'карт')}, внизу ${spokenCard(g.deck[0])}` : 'колода кончилась')
-  if (g.table.length === 0) parts.push('стол пуст')
-  else parts.push(`на столе: ${g.table.map((p) => (p.defense ? `${spokenCard(p.attack)} под ${spokenCard(p.defense, 'ins')}` : `${spokenCard(p.attack)} без защиты`)).join('; ')}`)
+  const n = (k: number, one: string, few: string, many: string) => `${k} ${lang === 'en' ? enPlural(k, one, many) : k % 10 === 1 && k % 100 !== 11 ? one : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? few : many}`
+  const parts = [tr`Козырь: ${SUIT_NAME[g.trump]}`]
+  parts.push(g.deck.length ? tr`в колоде ${n(g.deck.length, tr('карта'), tr('карты'), tr('карт'))}, внизу ${spokenCard(g.deck[0])}` : tr('колода кончилась'))
+  if (g.table.length === 0) parts.push(tr('стол пуст'))
+  else parts.push(tr`на столе: ${g.table.map((p) => (p.defense ? tr`${spokenCard(p.attack)} под ${spokenCard(p.defense, 'ins')}` : tr`${spokenCard(p.attack)} без защиты`)).join('; ')}`)
   const mine = sortHand(g.players[me].hand, g.trump)
-  parts.push(mine.length ? `у вас: ${mine.map((c) => spokenCard(c)).join(', ')}` : 'у вас нет карт')
+  parts.push(mine.length ? tr`у вас: ${mine.map((c) => spokenCard(c)).join(', ')}` : tr('у вас нет карт'))
   g.players.forEach((p, i) => {
-    if (i !== me) parts.push(`${p.name}: ${p.out ? past(p.name, 'вышел', 'вышла') : n(p.hand.length, 'карта', 'карты', 'карт')}${i === g.defender ? ', отбивается' : i === g.attacker ? ', атакует' : ''}`)
+    if (i !== me) parts.push(`${p.name}: ${p.out ? past(p.name, tr('вышел'), tr('вышла')) : n(p.hand.length, tr('карта'), tr('карты'), tr('карт'))}${i === g.defender ? tr(', отбивается') : i === g.attacker ? tr(', атакует') : ''}`)
   })
-  if (g.discard.length) parts.push(`в бито ${n(g.discard.length, 'карта', 'карты', 'карт')}`)
-  if (!g.over && !g.players[me].out) parts.push(me === g.defender ? 'вы отбиваетесь' : me === g.attacker ? 'вы атакуете' : 'вы можете подкидывать')
+  if (g.discard.length) parts.push(tr`в бито ${n(g.discard.length, tr('карта'), tr('карты'), tr('карт'))}`)
+  if (!g.over && !g.players[me].out) parts.push(me === g.defender ? tr('вы отбиваетесь') : me === g.attacker ? tr('вы атакуете') : tr('вы можете подкидывать'))
   return parts.map((t) => t[0].toUpperCase() + t.slice(1)).join('. ') + '.'
 }

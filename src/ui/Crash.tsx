@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { Component, type ReactNode } from 'react'
 
 const SAVED_KEYS = ['durak.game', 'durak.online']
@@ -33,9 +34,9 @@ export class Crash extends Component<{ children: ReactNode }, { failed: boolean 
         <div className="crash-mark" aria-hidden="true">
           🂠
         </div>
-        <h1>Что-то пошло не так</h1>
+        <h1>{tr('Что-то пошло не так')}</h1>
         <button type="button" className="primary" onClick={this.restart} autoFocus>
-          Начать заново
+          {tr('Начать заново')}
         </button>
       </main>
     )

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { animate, AnimatePresence, m, useMotionValue, useTransform } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import type { Suit } from '../engine/cards'
@@ -25,20 +26,20 @@ interface Scene {
 }
 
 const RULES: { suit: Suit; title: string; text: string; scene?: Scene }[] = [
-  { suit: 'S', title: 'Цель', text: 'Избавиться от всех карт. Кто остался с картами последним, тот дурак.' },
-  { suit: 'H', title: 'Козырь', text: 'Масть открытой карты под колодой. Козырь бьёт любую карту другой масти.', scene: { trump: 'S', pairs: [[['H', 14], ['S', 6]]] } },
-  { suit: 'D', title: 'Атака', text: 'Ходящий кладёт любую карту. Первым ходит тот, у кого самый младший козырь.', scene: { trump: 'S', pairs: [], incoming: ['C', 8] } },
-  { suit: 'C', title: 'Защита', text: 'Покрыть можно старшей картой той же масти или козырем. Не можете — берите.', scene: { trump: 'S', pairs: [[['H', 9], ['H', 12]]] } },
-  { suit: 'H', title: 'Подкидывание', text: 'Другие подкидывают карты того же достоинства, что уже на столе. Всего не больше шести.', scene: { trump: 'S', pairs: [[['H', 9], ['H', 12]]], incoming: ['C', 9] } },
-  { suit: 'S', title: 'Перевод', text: 'В переводном, пока ничего не покрыто, положите карту того же достоинства: отбивается следующий.', scene: { trump: 'S', pairs: [[['D', 7]]], incoming: ['C', 7] } },
-  { suit: 'D', title: 'Бито и добор', text: 'Отбился — карты уходят в бито, и ходите вы. После хода все добирают до шести.' },
-  { suit: 'C', title: 'Конец игры', text: 'Когда колода кончилась, игроки без карт выходят. Если последние карты ушли одновременно, это ничья.' },
-  { suit: 'H', title: 'Шулер', text: 'Можно покрыть любой картой. Заметили обман — нажмите на карту, и обманщик берёт.', scene: { trump: 'S', pairs: [[['C', 10], ['H', 6]]], trick: true } },
-  { suit: 'S', title: 'Первый отбой', text: 'Если включено, в первом раунде на стол идёт не больше пяти карт.', scene: { trump: 'S', pairs: [], row: [['S', 9], ['H', 9], ['C', 11], ['D', 11], ['C', 9]] } },
+  { suit: 'S', title: tr('Цель'), text: tr('Избавиться от всех карт. Кто остался с картами последним, тот дурак.') },
+  { suit: 'H', title: tr('Козырь'), text: tr('Масть открытой карты под колодой. Козырь бьёт любую карту другой масти.'), scene: { trump: 'S', pairs: [[['H', 14], ['S', 6]]] } },
+  { suit: 'D', title: tr('Атака'), text: tr('Ходящий кладёт любую карту. Первым ходит тот, у кого самый младший козырь.'), scene: { trump: 'S', pairs: [], incoming: ['C', 8] } },
+  { suit: 'C', title: tr('Защита'), text: tr('Покрыть можно старшей картой той же масти или козырем. Не можете — берите.'), scene: { trump: 'S', pairs: [[['H', 9], ['H', 12]]] } },
+  { suit: 'H', title: tr('Подкидывание'), text: tr('Другие подкидывают карты того же достоинства, что уже на столе. Всего не больше шести.'), scene: { trump: 'S', pairs: [[['H', 9], ['H', 12]]], incoming: ['C', 9] } },
+  { suit: 'S', title: tr('Перевод'), text: tr('В переводном, пока ничего не покрыто, положите карту того же достоинства: отбивается следующий.'), scene: { trump: 'S', pairs: [[['D', 7]]], incoming: ['C', 7] } },
+  { suit: 'D', title: tr('Бито и добор'), text: tr('Отбился — карты уходят в бито, и ходите вы. После хода все добирают до шести.') },
+  { suit: 'C', title: tr('Конец игры'), text: tr('Когда колода кончилась, игроки без карт выходят. Если последние карты ушли одновременно, это ничья.') },
+  { suit: 'H', title: tr('Шулер'), text: tr('Можно покрыть любой картой. Заметили обман — нажмите на карту, и обманщик берёт.'), scene: { trump: 'S', pairs: [[['C', 10], ['H', 6]]], trick: true } },
+  { suit: 'S', title: tr('Первый отбой'), text: tr('Если включено, в первом раунде на стол идёт не больше пяти карт.'), scene: { trump: 'S', pairs: [], row: [['S', 9], ['H', 9], ['C', 11], ['D', 11], ['C', 9]] } },
 ]
 
 // Shown only where there is a keyboard and a mouse: phones don't need it.
-const KEYS_RULE: { suit: Suit; title: string; text: string; scene?: Scene } = { suit: 'S', title: 'Клавиши', text: '← → выбрать карту, Enter положить. 1–9 сразу кладут карту, Пробел жмёт главную кнопку, T — беру, R — прочитать стол, Esc — отмена.' }
+const KEYS_RULE: { suit: Suit; title: string; text: string; scene?: Scene } = { suit: 'S', title: tr('Клавиши'), text: tr('← → выбрать карту, Enter положить. 1–9 сразу кладут карту, Пробел жмёт главную кнопку, T — беру, R — прочитать стол, Esc — отмена.') }
 const hasKeyboard = () => typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
 
 function MiniCard({ c, trump, className = '' }: { c: Mini; trump: Suit; className?: string }) {
@@ -90,7 +91,7 @@ function RuleScene({ scene }: { scene: Scene }) {
 export function RulesPanel({ onClose }: { onClose: () => void }) {
   const rules = hasKeyboard() ? [...RULES, KEYS_RULE] : RULES
   return (
-    <Sheet title="Правила" onClose={onClose} wide>
+    <Sheet title={tr("Правила")} onClose={onClose} wide>
       <div className="rules">
         {rules.map((r, i) => (
           <m.article key={r.title} className="rule" variants={sheetItem} whileHover={{ y: -3 }}>
@@ -125,15 +126,15 @@ function CountUp({ value }: { value: number }) {
 }
 
 const SLICE_NAMES: [string, string][] = [
-  ['mode:podkidnoy', 'Подкидной'],
-  ['mode:perevodnoy', 'Переводной'],
-  ['rules:classic', 'Классика'],
-  ['rules:cheat', 'Шулер'],
-  ['level:easy', 'Лёгкий бот'],
-  ['level:normal', 'Обычный бот'],
-  ['level:hard', 'Сильный бот'],
-  ['where:bots', 'С ботами'],
-  ['where:online', 'Онлайн'],
+  ['mode:podkidnoy', tr('Подкидной')],
+  ['mode:perevodnoy', tr('Переводной')],
+  ['rules:classic', tr('Классика')],
+  ['rules:cheat', tr('Шулер')],
+  ['level:easy', tr('Лёгкий бот')],
+  ['level:normal', tr('Обычный бот')],
+  ['level:hard', tr('Сильный бот')],
+  ['where:bots', tr('С ботами')],
+  ['where:online', tr('Онлайн')],
 ]
 
 /** Win share per mode, rules and bot strength; only slices that have games are shown. */
@@ -146,7 +147,7 @@ function Breakdown({ by }: { by?: Stats['by'] }) {
   if (rows.length === 0) return null
   return (
     <m.div className="breakdown" variants={sheetItem}>
-      <h3>Доля побед</h3>
+      <h3>{tr('Доля побед')}</h3>
       {rows.map(({ key, name, t, total }) => (
         <div key={key} className="bd-row">
           <span className="bd-name">{name}</span>
@@ -154,7 +155,7 @@ function Breakdown({ by }: { by?: Stats['by'] }) {
             <m.i initial={{ width: 0 }} animate={{ width: `${(t[0] / total) * 100}%` }} transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }} />
           </span>
           <span className="bd-num">
-            {Math.round((t[0] / total) * 100)}% <small>из {total}</small>
+            {Math.round((t[0] / total) * 100)}% <small>{tr('из ')} {total}</small>
           </span>
         </div>
       ))}
@@ -162,17 +163,17 @@ function Breakdown({ by }: { by?: Stats['by'] }) {
   )
 }
 
-const RESULT_TEXT = { win: 'Победа', loss: 'Остались дураком', draw: 'Ничья' } as const
+const RESULT_TEXT = { win: tr('Победа'), loss: tr('Остались дураком'), draw: tr('Ничья') } as const
 
 function when(at: number) {
   const d = new Date(at)
   const today = new Date()
   const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-  return d.toDateString() === today.toDateString() ? `сегодня, ${time}` : `${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}, ${time}`
+  return d.toDateString() === today.toDateString() ? tr`сегодня, ${time}` : `${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}, ${time}`
 }
 
 function gameNote(h: HistoryEntry) {
-  return `${h.online ? 'Онлайн' : 'С ботами'} · ${h.mode === 'podkidnoy' ? 'подкидной' : 'переводной'} · ${h.players} ${plural(h.players, 'игрок', 'игрока', 'игроков')}`
+  return `${h.online ? tr('Онлайн') : tr('С ботами')} · ${h.mode === 'podkidnoy' ? tr('подкидной') : tr('переводной')} · ${h.players} ${plural(h.players, tr('игрок'), tr('игрока'), tr('игроков'))}`
 }
 
 function NameField({ name, onChange }: { name: string; onChange: (n: string) => void }) {
@@ -185,7 +186,7 @@ function NameField({ name, onChange }: { name: string; onChange: (n: string) => 
   }
   return (
     <label className="name-field">
-      <input className="profile-name" value={draft} maxLength={16} aria-label="Имя" placeholder="Ваше имя" onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+      <input className="profile-name" value={draft} maxLength={16} aria-label={tr("Имя")} placeholder={tr("Ваше имя")} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
       <svg className="name-pencil" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path fill="currentColor" d="M15.2 4.6a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.6 18.6 5 19.5l.9-4.6 9.3-9.3zM7.7 15.8l-.3 1.3 1.3-.3 8.4-8.4-1-1-8.4 8.4z" />
       </svg>
@@ -213,13 +214,13 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
   const C = 2 * Math.PI * R
 
   return (
-    <Sheet title="Профиль" onClose={onClose}>
+    <Sheet title={tr("Профиль")} onClose={onClose}>
       <m.div className="profile-head" variants={sheetItem}>
         <m.button
           type="button"
           key={settings.avatar}
           className="profile-avatar"
-          aria-label="Сменить аватар"
+          aria-label={tr("Сменить аватар")}
           aria-expanded={pick}
           initial={{ scale: 0.6, rotate: -12 }}
           animate={{ scale: 1, rotate: 0 }}
@@ -252,24 +253,24 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
             <span className="wallet-card-num">
               <CountUp value={wallet.balance} />
             </span>
-            <span className="stat-label">Монеты</span>
+            <span className="stat-label">{tr('Монеты')}</span>
           </span>
         </span>
         {(!neverStaked(wallet) || wallet.best > wallet.balance) && (
           <span className="wallet-card-side">
             {wallet.best > wallet.balance && (
               <span>
-                Рекорд <b>{formatCoins(wallet.best)}</b>
+                {tr('Рекорд ')} <b>{formatCoins(wallet.best)}</b>
               </span>
             )}
             {wallet.won > 0 && (
               <span>
-                Выиграно <b className="good">+{formatCoins(wallet.won)}</b>
+                {tr('Выиграно ')} <b className="good">+{formatCoins(wallet.won)}</b>
               </span>
             )}
             {wallet.lost > 0 && (
               <span>
-                Проиграно <b className="bad">−{formatCoins(wallet.lost)}</b>
+                {tr('Проиграно ')} <b className="bad">−{formatCoins(wallet.lost)}</b>
               </span>
             )}
           </span>
@@ -278,10 +279,10 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
 
       {games === 0 ? (
         <m.div className="profile-empty" variants={sheetItem}>
-          <span>Сыграйте первую партию</span>
+          <span>{tr('Сыграйте первую партию')}</span>
           {onPlay && (
             <m.button type="button" className="primary" whileTap={{ scale: 0.96 }} onClick={onPlay}>
-              Играть
+              {tr('Играть')}
             </m.button>
           )}
         </m.div>
@@ -305,11 +306,11 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
               <span className="ring-num">
                 <CountUp value={Math.round(rate * 100)} />%
               </span>
-              <span className="ring-sub">побед</span>
+              <span className="ring-sub">{tr('побед')}</span>
             </div>
           </m.div>
 
-          <m.p className="score-line" variants={sheetItem} aria-label={`Побед ${stats.wins}, был дураком ${stats.losses}, ничьих ${stats.draws}`}>
+          <m.p className="score-line" variants={sheetItem} aria-label={tr`Побед ${stats.wins}, был дураком ${stats.losses}, ничьих ${stats.draws}`}>
             <b className="good">
               <CountUp value={stats.wins} />
             </b>
@@ -321,7 +322,7 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
             <b>
               <CountUp value={stats.draws} />
             </b>
-            <small className="muted">победы · дурак · ничьи</small>
+            <small className="muted">{tr('победы · дурак · ничьи')}</small>
           </m.p>
 
           <m.div className="stat-tiles two" variants={sheetItem}>
@@ -329,13 +330,13 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
               <span className="stat-num">
                 <CountUp value={stats.streak} />
               </span>
-              <span className="stat-label">Серия без «дурака»</span>
+              <span className="stat-label">{tr('Серия без «дурака»')}</span>
             </div>
             <div className="stat">
               <span className="stat-num">
                 <CountUp value={stats.bestStreak} />
               </span>
-              <span className="stat-label">Лучшая серия</span>
+              <span className="stat-label">{tr('Лучшая серия')}</span>
             </div>
           </m.div>
         </>
@@ -344,7 +345,7 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
       <Breakdown by={stats.by} />
 
       {stats.history.length > 0 && (
-        <m.ul className="history" variants={sheetItem} aria-label="Последние партии">
+        <m.ul className="history" variants={sheetItem} aria-label={tr("Последние партии")}>
           {stats.history.slice(0, 10).map((h) => (
             <li key={h.at} className={h.result}>
               <span className="dot" />
@@ -361,11 +362,11 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
 
       {games > 0 && (
         <m.div className="stat-foot" variants={sheetItem}>
-          <span className="muted">Сыграно партий: {games}</span>
+          <span className="muted">{tr('Сыграно партий: ')} {games}</span>
           {confirm ? (
             <m.span className="confirm" initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }}>
               <button type="button" className="link" onClick={() => setConfirm(false)}>
-                Отмена
+                {tr('Отмена')}
               </button>
               <button
                 type="button"
@@ -375,12 +376,12 @@ export function StatsPanel({ stats, wallet, settings, onSettings, onClose, onRes
                   setConfirm(false)
                 }}
               >
-                Обнулить
+                {tr('Обнулить')}
               </button>
             </m.span>
           ) : (
             <button type="button" className="link" onClick={() => setConfirm(true)}>
-              Сбросить статистику
+              {tr('Сбросить статистику')}
             </button>
           )}
         </m.div>

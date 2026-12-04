@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { AnimatePresence } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { eagerThrow } from '../engine/bot'
@@ -56,7 +57,7 @@ function saveGame(g: GameState | null) {
 const playersFor = (s: Settings) => Math.min(s.opponents + 1, maxPlayers(s.deckSize))
 
 function startGame(s: Settings, stake: number): GameState {
-  return newGame({ players: playersFor(s), deckSize: s.deckSize, mode: s.mode, cheat: s.cheat, firstBeatFive: s.firstFive, names: ['Вы', ...BOT_NAMES], human: ME, level: s.difficulty, stake })
+  return newGame({ players: playersFor(s), deckSize: s.deckSize, mode: s.mode, cheat: s.cheat, firstBeatFive: s.firstFive, names: [tr('Вы'), ...BOT_NAMES], human: ME, level: s.difficulty, stake })
 }
 
 
@@ -111,8 +112,8 @@ export function App() {
   }, [online.phase])
   const [ask, setAsk] = useState<ConfirmAsk | null>(null)
   /** The host leaving a room with friends in it closes it for them too: asked once, first. */
-  const confirmClose = (run: () => void, what = 'Закрыть комнату?') => {
-    if (online.role === 'host' && online.others > 0) setAsk({ title: what, text: `${plural(online.others, 'Друг', 'Друзья', 'Друзья')} (${online.others}) ${online.others === 1 ? 'выйдет' : 'выйдут'} из неё.`, yes: 'Закрыть', no: 'Остаться', run })
+  const confirmClose = (run: () => void, what = tr('Закрыть комнату?')) => {
+    if (online.role === 'host' && online.others > 0) setAsk({ title: what, text: tr`${plural(online.others, tr('Друг'), tr('Друзья'), tr('Друзья'))} (${online.others}) ${online.others === 1 ? tr('выйдет') : tr('выйдут')} из неё.`, yes: tr('Закрыть'), no: tr('Остаться'), run })
     else run()
   }
 
@@ -158,7 +159,7 @@ export function App() {
   inviteWatch.current = (inv) => {
     if (inv.code === invite.code && screen === 'online') return
     if (busyRef.current) {
-      friends.say(`Приглашение в комнату ${inv.code}: доиграйте партию и войдите по коду`)
+      friends.say(tr`Приглашение в комнату ${inv.code}: доиграйте партию и войдите по коду`)
       return
     }
     const go = () => {
@@ -168,7 +169,7 @@ export function App() {
       setInvite(inv)
       setScreen('online')
     }
-    if (online.role === 'host' && online.others > 0) setAsk({ title: `Перейти в комнату ${inv.code}?`, text: 'Ваша комната закроется, и друзья выйдут из неё.', yes: 'Перейти', no: 'Остаться', run: go })
+    if (online.role === 'host' && online.others > 0) setAsk({ title: tr`Перейти в комнату ${inv.code}?`, text: tr('Ваша комната закроется, и друзья выйдут из неё.'), yes: tr('Перейти'), no: tr('Остаться'), run: go })
     else go()
   }
   useEffect(() => watchInvites((inv) => inviteWatch.current(inv)), [])
@@ -308,12 +309,12 @@ export function App() {
       setScreen('online')
       setPendingJoin(code)
     }
-    if (online.role === 'host' && online.others > 0) setAsk({ title: `Перейти в комнату ${code}?`, text: 'Ваша комната закроется, и друзья выйдут из неё.', yes: 'Перейти', no: 'Остаться', run: go })
+    if (online.role === 'host' && online.others > 0) setAsk({ title: tr`Перейти в комнату ${code}?`, text: tr('Ваша комната закроется, и друзья выйдут из неё.'), yes: tr('Перейти'), no: tr('Остаться'), run: go })
     else go()
   }
   useEffect(() => {
     if (!pendingJoin) return
-    online.join(pendingJoin, settings.name.trim() || 'Игрок')
+    online.join(pendingJoin, settings.name.trim() || tr('Игрок'))
     setPendingJoin(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingJoin])
@@ -323,12 +324,12 @@ export function App() {
     try {
       text = await navigator.clipboard.readText()
     } catch {
-      friends.say('Не удалось прочитать буфер. Войдите по коду: Играть → С друзьями')
+      friends.say(tr('Не удалось прочитать буфер. Войдите по коду: Играть → С друзьями'))
       return
     }
     const inv = inviteFromText(text)
     if (!inv) {
-      friends.say('В буфере нет приглашения. Скопируйте ссылку в Telegram и нажмите ещё раз')
+      friends.say(tr('В буфере нет приглашения. Скопируйте ссылку в Telegram и нажмите ещё раз'))
       return
     }
     joinFromInvite(inv.code, inv.server)
@@ -336,20 +337,20 @@ export function App() {
   const inviteFriend = (id: string) => {
     const hosting = online.role === 'host' && online.lobby
     if (hosting) {
-      friends.invite(id, online.lobby!.code, roomServer).then((ok) => friends.say(ok ? 'Приглашение отправлено' : 'Друг сейчас не в сети. Отправьте ему код комнаты'))
+      friends.invite(id, online.lobby!.code, roomServer).then((ok) => friends.say(ok ? tr('Приглашение отправлено') : tr('Друг сейчас не в сети. Отправьте ему код комнаты')))
       return
     }
-    if (online.phase !== 'idle' || screen === 'game') return friends.say('Сначала выйдите из текущей игры')
+    if (online.phase !== 'idle' || screen === 'game') return friends.say(tr('Сначала выйдите из текущей игры'))
     setPendingInvite(id)
     setPanel(null)
     setScreen('online')
-    online.create({ name: settings.name.trim() || 'Игрок', mode: settings.mode, deckSize: settings.deckSize, cheat: settings.cheat })
+    online.create({ name: settings.name.trim() || tr('Игрок'), mode: settings.mode, deckSize: settings.deckSize, cheat: settings.cheat })
   }
   useEffect(() => {
     if (!pendingInvite || online.role !== 'host' || !online.lobby) return
     const id = pendingInvite
     setPendingInvite(null)
-    friends.invite(id, online.lobby.code, roomServer).then((ok) => friends.say(ok ? 'Приглашение отправлено' : 'Друг сейчас не в сети. Отправьте ему код комнаты'))
+    friends.invite(id, online.lobby.code, roomServer).then((ok) => friends.say(ok ? tr('Приглашение отправлено') : tr('Друг сейчас не в сети. Отправьте ему код комнаты')))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingInvite, online.lobby])
 
@@ -383,11 +384,11 @@ export function App() {
 
   const takeDailyBonus = () => {
     setWallet(takeBonus)
-    friends.say(`+${formatCoins(DAILY_BONUS)} монет. Следующий бонус завтра`)
+    friends.say(tr`+${formatCoins(DAILY_BONUS)} монет. Следующий бонус завтра`)
   }
   const takeRefill = () => {
     setWallet(refill)
-    friends.say(`Баланс пополнен до ${formatCoins(REFILL)}. Следующее пополнение завтра`)
+    friends.say(tr`Баланс пополнен до ${formatCoins(REFILL)}. Следующее пополнение завтра`)
   }
   // "Начать заново" in the settings: statistics and coins as on the first launch.
   const startOver = () => {
@@ -476,7 +477,7 @@ export function App() {
     setPanel((p) => (p === 'game' ? null : 'game'))
     return true
   })
-  useSystemBack(screen === 'menu' && panel === null, () => friends.say('Нажмите ещё раз, чтобы выйти'), (Capacitor.getPlatform() === 'ios' || iosHomeScreen()) && !inRound)
+  useSystemBack(screen === 'menu' && panel === null, () => friends.say(tr('Нажмите ещё раз, чтобы выйти')), (Capacitor.getPlatform() === 'ios' || iosHomeScreen()) && !inRound)
 
   let view
   if (onlineGame) {

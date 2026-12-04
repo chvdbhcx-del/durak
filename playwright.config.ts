@@ -5,7 +5,8 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: 'http://localhost:4173/', trace: 'off' },
+  // The checks read the Russian interface; the English one follows the browser language.
+  use: { baseURL: 'http://localhost:4173/', trace: 'off', locale: 'ru-RU' },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

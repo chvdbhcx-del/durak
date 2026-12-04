@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import type { DeckSize } from '../engine/cards'
 import type { Mode } from '../engine/game'
 
@@ -13,7 +14,7 @@ export const AVATARS = ['🦊', '🐻', '🦉', '🦔', '🐺', '🐱', '🐸', 
 
 /** The player's name: trimmed, and an emptied field gives the old name back instead of saving nothing. */
 export function cleanName(next: string, prev: string) {
-  return next.trim().slice(0, 16) || prev.trim() || 'Игрок'
+  return next.trim().slice(0, 16) || prev.trim() || tr('Игрок')
 }
 
 export interface Settings {
@@ -116,7 +117,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'podkidnoy',
   theme: 'system',
   speed: 'normal',
-  name: `Игрок ${10 + Math.floor(Math.random() * 90)}`,
+  name: tr`Игрок ${10 + Math.floor(Math.random() * 90)}`,
   sound: true,
   cheat: false,
   firstFive: false,

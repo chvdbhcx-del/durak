@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import type { Friends } from '../net/useFriends'
@@ -13,9 +14,9 @@ interface Props {
 
 /** What a friend's row says about them; before the first answer it says so instead of claiming they are away. */
 export function presenceText(friends: Friends, id: string): string {
-  if (friends.here[id]) return 'в приложении'
-  if (!friends.up) return 'нет связи с сервером'
-  return friends.here[id] === undefined ? 'проверяем…' : 'не в сети'
+  if (friends.here[id]) return tr('в приложении')
+  if (!friends.up) return tr('нет связи с сервером')
+  return friends.here[id] === undefined ? tr('проверяем…') : tr('не в сети')
 }
 
 export function FriendsPanel({ friends, onInvite, onPlayOnline, onClose }: Props) {
@@ -28,15 +29,15 @@ export function FriendsPanel({ friends, onInvite, onPlayOnline, onClose }: Props
   }, [refresh])
 
   return (
-    <Sheet title="Друзья" onClose={onClose}>
+    <Sheet title={tr("Друзья")} onClose={onClose}>
       {friends.list.length === 0 ? (
         <m.div className="friends-empty" variants={sheetItem}>
           <span className="friends-empty-art" aria-hidden="true">
             🤝
           </span>
-          <p>Добавляйте игроков «+» за столом</p>
+          <p>{tr('Добавляйте игроков «+» за столом')}</p>
           <m.button type="button" className="primary" whileTap={{ scale: 0.96 }} onClick={onPlayOnline}>
-            Сыграть онлайн
+            {tr('Сыграть онлайн')}
           </m.button>
         </m.div>
       ) : (
@@ -55,7 +56,7 @@ export function FriendsPanel({ friends, onInvite, onPlayOnline, onClose }: Props
                 {removing === f.id ? (
                   <span className="friend-actions">
                     <button type="button" className="link" onClick={() => setRemoving(null)}>
-                      Отмена
+                      {tr('Отмена')}
                     </button>
                     <button
                       type="button"
@@ -65,15 +66,15 @@ export function FriendsPanel({ friends, onInvite, onPlayOnline, onClose }: Props
                         setRemoving(null)
                       }}
                     >
-                      Удалить
+                      {tr('Удалить')}
                     </button>
                   </span>
                 ) : (
                   <span className="friend-actions">
                     <m.button type="button" className="primary small" whileTap={{ scale: 0.94 }} onClick={() => onInvite(f.id)}>
-                      Позвать
+                      {tr('Позвать')}
                     </m.button>
-                    <button type="button" className="toast-close" aria-label={`Убрать ${f.name} из друзей`} onClick={() => setRemoving(f.id)}>
+                    <button type="button" className="toast-close" aria-label={tr`Убрать ${f.name} из друзей`} onClick={() => setRemoving(f.id)}>
                       ×
                     </button>
                   </span>

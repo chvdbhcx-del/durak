@@ -1,10 +1,11 @@
+import { lang, setLang, tr } from './i18n'
 import { App as NativeApp } from '@capacitor/app'
 import { AnimatePresence, m } from 'framer-motion'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { maxPlayers } from '../engine/game'
 import { parseServer } from '../net/room'
 import { hasHaptics, isNative } from './native'
-import { BIG_ICON, Group, HAPTICS_ICON, IconToggle, LookPicker, SOUND_ICON, SpeedPicker, ThemePicker } from './pickers'
+import { BIG_ICON, Group, Tile, HAPTICS_ICON, IconToggle, LookPicker, SOUND_ICON, SpeedPicker, ThemePicker } from './pickers'
 import type { Settings } from './settings'
 import { AutoHeight, Sheet, sheetItem } from './Sheet'
 import { type UpdateLog, watchUpdateLog, WEB_VERSION } from './updates'
@@ -69,10 +70,10 @@ async function pingServer(raw: string): Promise<boolean> {
 
 const CHECK_TEXT: Record<Check, string> = {
   idle: '',
-  checking: 'Проверяем…',
-  ok: 'Сервер отвечает',
-  fail: 'Не удалось подключиться. Адрес сохранён',
-  bad: 'Не похоже на адрес сервера',
+  checking: tr('Проверяем…'),
+  ok: tr('Сервер отвечает'),
+  fail: tr('Не удалось подключиться. Адрес сохранён'),
+  bad: tr('Не похоже на адрес сервера'),
 }
 
 /** The private room server: typed into a draft and applied only on "Сохранить", so a typo never breaks online play mid-word. */
@@ -93,17 +94,17 @@ function ServerField({ value, onChange }: { value: string; onChange: (s: string)
     if (alive.current) setCheck(ok ? 'ok' : 'fail')
   }
   return (
-    <Group title="Сервер комнат" value={value.trim() ? 'свой' : 'общий'}>
+    <Group title={tr("Сервер комнат")} value={value.trim() ? tr('свой') : tr('общий')}>
       <div className="server-row">
         <input
           className="profile-name"
           value={draft}
-          placeholder="Общий"
+          placeholder={tr("Общий")}
           inputMode="url"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          aria-label="Адрес сервера комнат"
+          aria-label={tr("Адрес сервера комнат")}
           onChange={(e) => {
             setDraft(e.target.value)
             setCheck('idle')
@@ -112,7 +113,7 @@ function ServerField({ value, onChange }: { value: string; onChange: (s: string)
         />
         {dirty && (
           <button type="button" className="primary" onClick={save}>
-            Сохранить
+            {tr('Сохранить')}
           </button>
         )}
       </div>
@@ -129,7 +130,7 @@ function ServerField({ value, onChange }: { value: string; onChange: (s: string)
                 setCheck('idle')
               }}
             >
-              Сбросить на общий
+              {tr('Сбросить на общий')}
             </button>
           )}
         </p>
@@ -154,11 +155,11 @@ function About() {
   return (
     <m.div className="about" variants={sheetItem}>
       <span>
-        Версия {WEB_VERSION}
+        {tr('Версия ')} {WEB_VERSION}
         {apk && apk !== WEB_VERSION && ` · APK ${apk}`}
       </span>
       {log && <span className="muted">{log.text}</span>}
-      <span className="muted">Монеты и счёт хранятся только на этом устройстве: если удалить приложение или данные сайта, они обнулятся.</span>
+      <span className="muted">{tr('Монеты и счёт хранятся только на этом устройстве: если удалить приложение или данные сайта, они обнулятся.')}</span>
     </m.div>
   )
 }
@@ -185,7 +186,7 @@ function StartOver({ onStartOver }: { onStartOver: () => void }) {
         onStartOver()
       }}
     >
-      {sure ? `Стереть всё и вернуть ${formatCoins(START_BALANCE)}?` : 'Начать заново'}
+      {sure ? tr`Стереть всё и вернуть ${formatCoins(START_BALANCE)}?` : tr('Начать заново')}
     </m.button>
   )
 }
@@ -194,9 +195,9 @@ function StartOver({ onStartOver }: { onStartOver: () => void }) {
 function QuickToggles({ settings, set, big }: { settings: Settings; set: (p: Partial<Settings>) => void; big?: boolean }) {
   return (
     <m.div className="quick-toggles" variants={sheetItem}>
-      <IconToggle label="Звук" icon={SOUND_ICON} value={settings.sound} onChange={(sound) => set({ sound })} />
-      {hasHaptics && <IconToggle label="Вибрация" icon={HAPTICS_ICON} value={settings.haptics} onChange={(haptics) => set({ haptics })} />}
-      {big && <IconToggle label="Крупно" icon={BIG_ICON} value={settings.big} onChange={(big) => set({ big })} />}
+      <IconToggle label={tr("Звук")} icon={SOUND_ICON} value={settings.sound} onChange={(sound) => set({ sound })} />
+      {hasHaptics && <IconToggle label={tr("Вибрация")} icon={HAPTICS_ICON} value={settings.haptics} onChange={(haptics) => set({ haptics })} />}
+      {big && <IconToggle label={tr("Крупно")} icon={BIG_ICON} value={settings.big} onChange={(big) => set({ big })} />}
     </m.div>
   )
 }
@@ -208,12 +209,13 @@ function QuickToggles({ settings, set, big }: { settings: Settings; set: (p: Par
 export function SettingsPanel({ settings, onChange, onClose, onStartOver }: { settings: Settings; onChange: (s: Settings) => void; onClose: () => void; onStartOver: () => void }) {
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch })
   return (
-    <Sheet title="Настройки" onClose={onClose}>
+    <Sheet title={tr("Настройки")} onClose={onClose}>
       <QuickToggles settings={settings} set={set} big />
       <ThemePicker value={settings.theme} onChange={(theme) => set({ theme })} />
+      <LangPicker />
       <LookPicker back={settings.cardBack} table={settings.tableStyle} face={settings.cardFace} onBack={(cardBack) => set({ cardBack })} onTable={(tableStyle) => set({ tableStyle })} onFace={(cardFace) => set({ cardFace })} />
       <SpeedPicker value={settings.speed} onChange={(speed) => set({ speed })} />
-      <Fold title="Дополнительно">
+      <Fold title={tr("Дополнительно")}>
         <ServerField value={settings.server} onChange={(server) => set({ server })} />
         <About />
         <StartOver onStartOver={onStartOver} />
@@ -254,22 +256,22 @@ export function GameMenu({ settings, onChange, onClose, onRules, onExit, online,
     onClose()
     onExit()
   }
-  const sureText = roomStake > 0 ? `Ставка ${formatCoins(roomStake)} сгорит. Выйти?` : 'Точно выйти?'
+  const sureText = roomStake > 0 ? tr`Ставка ${formatCoins(roomStake)} сгорит. Выйти?` : tr('Точно выйти?')
 
   return (
-    <Sheet title={online ? 'Меню' : 'Пауза'} onClose={onClose}>
+    <Sheet title={online ? tr('Меню') : tr('Пауза')} onClose={onClose}>
       <m.div className="game-menu-actions" variants={sheetItem}>
         <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} autoFocus onClick={onClose}>
-          Вернуться в игру
+          {tr('Вернуться в игру')}
         </m.button>
         <div className="game-menu-row">
           <m.button type="button" className="ghost big" whileTap={{ scale: 0.96 }} onClick={onRules}>
-            Правила
+            {tr('Правила')}
           </m.button>
           <m.button type="button" className={`${online ? 'danger' : 'ghost'} big`} whileTap={{ scale: 0.96 }} onClick={exit}>
             <AnimatePresence mode="wait" initial={false}>
               <m.span key={sure ? 'sure' : 'exit'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-                {online ? (sure ? sureText : 'Выйти из комнаты') : 'В главное меню'}
+                {online ? (sure ? sureText : tr('Выйти из комнаты')) : tr('В главное меню')}
               </m.span>
             </AnimatePresence>
           </m.button>
@@ -279,5 +281,24 @@ export function GameMenu({ settings, onChange, onClose, onRules, onExit, online,
       <QuickToggles settings={settings} set={set} />
       {botSpeed && <SpeedPicker value={settings.speed} onChange={(speed) => set({ speed })} />}
     </Sheet>
+  )
+}
+
+/** Interface language: switching reloads the page, which keeps a game in progress (it is saved). */
+function LangPicker() {
+  const langs = [
+    { value: 'ru', title: 'Русский' },
+    { value: 'en', title: 'English' },
+  ] as const
+  return (
+    <Group title={tr('Язык')}>
+      <div className="tiles two">
+        {langs.map((l) => (
+          <Tile key={l.value} group="lang" on={lang === l.value} onClick={() => lang !== l.value && setLang(l.value)} label={l.title}>
+            <span className="tile-title">{l.title}</span>
+          </Tile>
+        ))}
+      </div>
+    </Group>
   )
 }
