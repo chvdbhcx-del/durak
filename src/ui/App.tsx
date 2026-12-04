@@ -23,6 +23,7 @@ import { Capacitor } from '@capacitor/core'
 import { GameMenu, SettingsPanel } from './SettingsPanel'
 import { addResult, applyLook, applyTheme, BOT_DELAY, deviceToken, EMPTY_STATS, loadSettings, loadStats, saveSettings, saveStats, Settings, Stats } from './settings'
 import { setSoundEnabled, unlockSound } from './sfx'
+import { initCrazyGames, midgameAd, onCrazyGames, setGameplay } from './crazygames'
 import { UpdateToast } from './UpdateToast'
 import { applyTextScale } from './textScale'
 import { affordableStake, bonusReady, cancelWager, canRefill, DAILY_BONUS, forfeitRoom, formatCoins, LEVEL_BONUS, loadWallet, NEW_WALLET, placeWager, PayoutInfo, REFILL, refill, refundRoom, saveWallet, settle, takeBonus, today, Wallet } from './wallet'
@@ -131,6 +132,7 @@ export function App() {
   }, [settings.big])
   useEffect(() => setSoundEnabled(settings.sound), [settings.sound])
   useEffect(() => unlockSound(), [])
+  useEffect(() => void initCrazyGames(), [])
   // A downloaded update switches in only while nobody is mid-game (and right away if the player taps it).
   const busyRef = useRef(false)
   const inRound = screen === 'game' || (screen === 'online' && online.phase === 'playing')
@@ -351,7 +353,21 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingInvite, online.lobby])
 
+  // On CrazyGames an ad may play between a finished game and the next one; taps during it do nothing.
+  const adBusy = useRef(false)
   const newRound = (s: Settings = settings, fresh = true) => {
+    if (adBusy.current) return
+    if (onCrazyGames && game?.over) {
+      adBusy.current = true
+      void midgameAd((muted) => setSoundEnabled(muted ? false : s.sound)).then(() => {
+        adBusy.current = false
+        beginRound(s, fresh)
+      })
+      return
+    }
+    beginRound(s, fresh)
+  }
+  const beginRound = (s: Settings, fresh: boolean) => {
     // The chosen stake, or less if the balance no longer covers it.
     const stake = affordableStake(wallet, s.stake, playersFor(s))
     if (stake !== s.stake) setSettings((cur) => ({ ...cur, stake }))
@@ -390,6 +406,9 @@ export function App() {
   const started = !!game && !game.over && (game.discard.length > 0 || game.table.length > 0 || game.lastAction !== null)
   const pendingStake = started && game && wallet.wager?.seed === gameIdOf(game) ? wallet.wager.held : 0
   const onlineGame = screen === 'online' && online.phase === 'playing' && online.game
+  // The CrazyGames portal is told when a hand is on, and when it stops for a menu or the result.
+  const inHand = (screen === 'game' && !!game && !game.over) || (!!onlineGame && !onlineGame.over)
+  useEffect(() => setGameplay(inHand && panel === null), [inHand, panel])
 
   const panels = (
     <AnimatePresence>

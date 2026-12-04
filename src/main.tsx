@@ -18,6 +18,7 @@ import { App } from './ui/App'
 import { Crash } from './ui/Crash'
 import { isNative } from './ui/native'
 import { setupPlatform } from './ui/platform'
+import { onCrazyGames } from './ui/crazygames'
 import './styles.css'
 
 setupPlatform()
@@ -43,7 +44,8 @@ try {
 }
 
 // Offline support for the installable web version; the native apps bundle their files already.
-if (!isNative && 'serviceWorker' in navigator && location.protocol === 'https:') {
+// Not on CrazyGames: the portal serves and caches the files itself.
+if (!isNative && !onCrazyGames && 'serviceWorker' in navigator && location.protocol === 'https:') {
   try {
     navigator.serviceWorker.register('./sw.js').catch(() => {})
   } catch {
