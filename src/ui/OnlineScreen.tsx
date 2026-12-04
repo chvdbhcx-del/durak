@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { presenceText } from './FriendsPanel'
 import { Coin, StakePicker } from './Money'
 import { affordableStake, formatCoins, type Wallet } from './wallet'
@@ -36,9 +37,9 @@ interface Props {
   onBack: () => void
 }
 
-const STAGE_TEXT = { loading: 'Загружаем онлайн-игру…', broker: 'Ищем комнату', host: 'Соединяемся с хостом…', hello: 'Входим…' } as const
+const STAGE_TEXT = { loading: tr('Загружаем онлайн-игру…'), broker: tr('Ищем комнату'), host: tr('Соединяемся с хостом…'), hello: tr('Входим…') } as const
 
-const modeName = (mode: string) => (mode === 'podkidnoy' ? 'Подкидной' : 'Переводной')
+const modeName = (mode: string) => (mode === 'podkidnoy' ? tr('Подкидной') : tr('Переводной'))
 
 /** «Хост зовёт: Подкидной · 36 · ставка 100», asked from the room itself before joining. */
 function InvitePreview({ code }: { code: string }) {
@@ -54,8 +55,8 @@ function InvitePreview({ code }: { code: string }) {
     <AnimatePresence>
       {info && (
         <m.p className="invite-preview" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-          <b>{info.host} зовёт:</b> {modeName(info.mode)} · {info.deckSize} карт{info.stake > 0 ? ` · ставка ${formatCoins(info.stake)}` : ''} · {info.players} из {info.max}
-          {info.playing && <span className="muted"> · партия уже идёт, сыграете в следующей</span>}
+          <b>{info.host} {tr(' зовёт:')}</b> {modeName(info.mode)} · {info.deckSize} {tr(' карт')}{info.stake > 0 ? tr` · ставка ${formatCoins(info.stake)}` : ''} · {info.players} {tr(' из ')} {info.max}
+          {info.playing && <span className="muted"> {tr(' · партия уже идёт, сыграете в следующей')}</span>}
         </m.p>
       )}
     </AnimatePresence>
@@ -76,7 +77,7 @@ function CodeInput({ value, onChange, onDone }: { value: string; onChange: (v: s
         autoCapitalize="characters"
         autoComplete="off"
         spellCheck={false}
-        aria-label="Код комнаты"
+        aria-label={tr("Код комнаты")}
         onChange={(e) => onChange(normalizeCode(e.target.value))}
         onKeyDown={(e) => e.key === 'Enter' && value.length === CODE_LENGTH && onDone()}
       />
@@ -109,12 +110,12 @@ function AppHandoff({ code, server, onBrowser }: { code: string; server: string;
   if (link)
     return (
       <m.section className="app-handoff" initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 26 }}>
-        <span className="handoff-title">Вас позвали в комнату {code}</span>
+        <span className="handoff-title">{tr('Вас позвали в комнату ')} {code}</span>
         <m.a className="primary big handoff-open" href={link} whileTap={{ scale: 0.96 }}>
-          Открыть в приложении
+          {tr('Открыть в приложении')}
         </m.a>
         <button type="button" className="link" onClick={onBrowser}>
-          Играть в браузере
+          {tr('Играть в браузере')}
         </button>
       </m.section>
     )
@@ -123,12 +124,12 @@ function AppHandoff({ code, server, onBrowser }: { code: string; server: string;
   return (
     <p className="handoff-note handoff-line">
       {copied ? (
-        'Скопировано. Откройте Дурак с экрана «Домой» и нажмите «Вставить приглашение».'
+        tr('Скопировано. Откройте Дурак с экрана «Домой» и нажмите «Вставить приглашение».')
       ) : (
         <>
-          Есть Дурак на экране «Домой»?{' '}
+          {tr('Есть Дурак на экране «Домой»?')}{' '}
           <button type="button" className="link" onClick={copy}>
-            Скопировать приглашение
+            {tr('Скопировать приглашение')}
           </button>
         </>
       )}
@@ -157,7 +158,7 @@ function PasteButton({ onCode }: { onCode: (inv: Invite) => void }) {
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <path fill="currentColor" d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 2v2h4V5h-4zm-2 7v2h8v-2H8zm0 4v2h5v-2H8z" />
       </svg>
-      {miss ? 'В буфере нет кода' : 'Вставить'}
+      {miss ? tr('В буфере нет кода') : tr('Вставить')}
     </m.button>
   )
 }
@@ -185,16 +186,16 @@ function NameSheet({ name, onDone, onClose }: { name: string; onDone: (n: string
   const done = () => onDone(cleanName(value, name))
   return (
     <Sheet
-      title="Как вас зовут?"
+      title={tr("Как вас зовут?")}
       onClose={onClose}
       footer={
         <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} onClick={done}>
-          Готово
+          {tr('Готово')}
         </m.button>
       }
     >
       <m.div className="name-ask" variants={sheetItem}>
-        <input className="profile-name" value={value} maxLength={16} autoFocus placeholder={name} aria-label="Ваше имя" onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && done()} />
+        <input className="profile-name" value={value} maxLength={16} autoFocus placeholder={name} aria-label={tr("Ваше имя")} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && done()} />
       </m.div>
     </Sheet>
   )
@@ -204,11 +205,11 @@ function NameSheet({ name, onDone, onClose }: { name: string; onDone: (n: string
 function InviteSheet({ onShare, copied, friends, members, host, onInviteFriend, onClose }: { onShare: () => void; copied: boolean; friends: Friends; members: { fid?: string }[]; host: boolean; onInviteFriend: (fid: string) => void; onClose: () => void }) {
   const list = host ? friends.list.filter((f) => !members.some((mem) => mem.fid === f.id)) : []
   return (
-    <Sheet title="Пригласить" onClose={onClose}>
+    <Sheet title={tr("Пригласить")} onClose={onClose}>
       <m.button type="button" className="primary big" variants={sheetItem} whileTap={{ scale: 0.96 }} onClick={onShare}>
         <AnimatePresence mode="wait" initial={false}>
           <m.span key={copied ? 'ok' : 'share'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-            {copied ? 'Ссылка скопирована' : 'Поделиться ссылкой'}
+            {copied ? tr('Ссылка скопирована') : tr('Поделиться ссылкой')}
           </m.span>
         </AnimatePresence>
       </m.button>
@@ -224,7 +225,7 @@ function InviteSheet({ onShare, copied, friends, members, host, onInviteFriend, 
                 </span>
               </span>
               <m.button type="button" className="primary small" whileTap={{ scale: 0.94 }} onClick={() => onInviteFriend(f.id)}>
-                Позвать
+                {tr('Позвать')}
               </m.button>
             </div>
           ))}
@@ -273,7 +274,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
       lastStake.current = null
       return
     }
-    if (role === 'guest' && lastStake.current !== null && lastStake.current !== stake) setRoomNote({ key: Date.now(), text: stake ? `Ставка теперь ${formatCoins(stake)}` : 'Теперь без ставки' })
+    if (role === 'guest' && lastStake.current !== null && lastStake.current !== stake) setRoomNote({ key: Date.now(), text: stake ? tr`Ставка теперь ${formatCoins(stake)}` : tr('Теперь без ставки') })
     lastStake.current = stake
   }, [stake, phase, role])
   useEffect(() => {
@@ -310,7 +311,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
     return true
   })
 
-  const myName = settings.name.trim() || 'Игрок'
+  const myName = settings.name.trim() || tr('Игрок')
   // A player still called "Игрок 42" names themselves once before the first room.
   const run = (kind: 'create' | 'join') => (kind === 'create' ? online.create({ name: myName, mode: settings.mode, deckSize: settings.deckSize, cheat: settings.cheat }) : online.join(code, myName))
   const named = (kind: 'create' | 'join') => (isDefaultName(settings.name) && !nameAsked() ? setAsking(kind) : run(kind))
@@ -355,10 +356,10 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
   const invite = async (roomCode = lobby?.code) => {
     if (!roomCode) return
     const url = inviteUrl(roomCode, server)
-    const text = `Сыграем в дурака? Код комнаты: ${roomCode}`
+    const text = tr`Сыграем в дурака? Код комнаты: ${roomCode}`
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Дурак', text, url })
+        await navigator.share({ title: tr('Дурак'), text, url })
         return
       }
     } catch {
@@ -376,10 +377,10 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
   const host = role === 'host'
   const players = lobby ? lobby.members.filter((m) => m.online).length + lobby.bots : 0
   const roomFull = lobby ? lobby.members.length + lobby.bots >= maxPlayers(lobby.deckSize) : false
-  const hostName = lobby?.members.find((m) => m.host)?.name ?? 'хост'
+  const hostName = lobby?.members.find((m) => m.host)?.name ?? tr('хост')
   const createOwn = () => {
     online.leave()
-    online.create({ name: settings.name.trim() || 'Игрок', mode: settings.mode, deckSize: settings.deckSize, cheat: settings.cheat })
+    online.create({ name: settings.name.trim() || tr('Игрок'), mode: settings.mode, deckSize: settings.deckSize, cheat: settings.cheat })
   }
   const otherCode = () => {
     online.leave()
@@ -391,41 +392,41 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
   const netHint = kind === 'network' || kind === 'server' || kind === 'p2p'
   const errorTitle =
     kind === 'not-found'
-      ? `Комнаты ${online.code} нет`
+      ? tr`Комнаты ${online.code} нет`
       : kind === 'closed'
-        ? 'Хост закрыл комнату'
+        ? tr('Хост закрыл комнату')
         : kind === 'kicked'
-          ? 'Хост убрал вас из комнаты'
+          ? tr('Хост убрал вас из комнаты')
           : kind === 'same-device'
-            ? 'Это ваша же комната'
+            ? tr('Это ваша же комната')
             : kind === 'full'
-              ? 'В комнате нет мест'
+              ? tr('В комнате нет мест')
               : kind === 'lost'
-                ? 'Связь потеряна'
-                : (error?.message ?? 'Что-то пошло не так')
+                ? tr('Связь потеряна')
+                : (error?.message ?? tr('Что-то пошло не так'))
   const errorNote =
     kind === 'not-found'
-      ? 'Возможно, хост её уже закрыл. Проверьте код или создайте свою.'
+      ? tr('Возможно, хост её уже закрыл. Проверьте код или создайте свою.')
       : kind === 'same-device'
-        ? 'Она открыта на этом же устройстве. Отправьте ссылку другу.'
+        ? tr('Она открыта на этом же устройстве. Отправьте ссылку другу.')
         : kind === 'full'
-          ? 'За столом уже все места заняты.'
+          ? tr('За столом уже все места заняты.')
           : kind === 'closed' || kind === 'kicked'
             ? ''
             : errorTitle === error?.message
               ? ''
               : (error?.message ?? '')
-  const summary = lobby ? `${modeName(lobby.mode)} · ${lobby.deckSize} · ${lobby.cheat ? 'шулер' : 'честно'} · ${stake ? `ставка ${formatCoins(stake)}` : 'без ставки'}` : ''
+  const summary = lobby ? `${modeName(lobby.mode)} · ${lobby.deckSize} · ${lobby.cheat ? tr('шулер') : tr('честно')} · ${stake ? tr`ставка ${formatCoins(stake)}` : tr('без ставки')}` : ''
 
   return (
     <m.main className="screen" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ type: 'spring', stiffness: 320, damping: 32 }}>
       <header className="screen-head">
         <BackButton onClick={back} />
-        <h1>{phase === 'lobby' ? 'Комната' : 'С друзьями'}</h1>
+        <h1>{phase === 'lobby' ? tr('Комната') : tr('С друзьями')}</h1>
         <AnimatePresence>
           {sure && (
             <m.button key="sure" type="button" className="danger small leave-sure" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} whileTap={{ scale: 0.95 }} onClick={leave}>
-              {role === 'host' ? 'Закрыть комнату?' : 'Выйти из комнаты?'}
+              {role === 'host' ? tr('Закрыть комнату?') : tr('Выйти из комнаты?')}
             </m.button>
           )}
         </AnimatePresence>
@@ -458,7 +459,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                     <span className="way-art plus" aria-hidden="true">
                       +
                     </span>
-                    <span className="way-title">Создать комнату</span>
+                    <span className="way-title">{tr('Создать комнату')}</span>
                   </m.button>
                   <m.button type="button" className="way" whileHover={{ y: -4 }} whileTap={{ scale: 0.97 }} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }} onClick={() => setMode('join')}>
                     <span className="way-art key" aria-hidden="true">
@@ -466,7 +467,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                         <path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5.6-4A6 6 0 1 0 12.6 14H15v3h3v-3h2v-4h-7.4z" />
                       </svg>
                     </span>
-                    <span className="way-title">Войти по коду</span>
+                    <span className="way-title">{tr('Войти по коду')}</span>
                   </m.button>
                 </div>
               ) : (
@@ -476,7 +477,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                   {!handoff && (
                   <>
                   <div className="join-head">
-                    <p className="join-label">Код комнаты</p>
+                    <p className="join-label">{tr('Код комнаты')}</p>
                   </div>
                   <CodeInput value={code} onChange={setCode} onDone={join} />
                   {!(offerApp && code === initialCode) && code.length < CODE_LENGTH && (
@@ -488,7 +489,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                     />
                   )}
                   <m.button type="button" className="primary big" disabled={code.length !== CODE_LENGTH} whileTap={{ scale: 0.96 }} onClick={join}>
-                    Войти
+                    {tr('Войти')}
                   </m.button>
                   </>
                   )}
@@ -501,17 +502,17 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
             <m.div key="connecting" className="online-block center" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
               <CardSpinner />
               <p className="big-note" role="status">
-                {role === 'host' ? 'Создаём комнату…' : online.stage === 'broker' ? `${STAGE_TEXT.broker} ${online.code}…` : online.stage ? STAGE_TEXT[online.stage] : 'Подключаемся…'}
+                {role === 'host' ? tr('Создаём комнату…') : online.stage === 'broker' ? `${STAGE_TEXT.broker} ${online.code}…` : online.stage ? STAGE_TEXT[online.stage] : tr('Подключаемся…')}
               </p>
               <AnimatePresence>
                 {online.slow && (
                   <m.p className="muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                    Дольше обычного…
+                    {tr('Дольше обычного…')}
                   </m.p>
                 )}
               </AnimatePresence>
               <m.button type="button" className="ghost narrow" whileTap={{ scale: 0.96 }} onClick={() => online.leave()}>
-                Отмена
+                {tr('Отмена')}
               </m.button>
             </m.div>
           )}
@@ -525,61 +526,61 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
               {errorNote && <p className="muted">{errorNote}</p>}
               {refund ? (
                 <p className="refund-note">
-                  <Coin size={14} /> Партия прервана, ставка {formatCoins(refund)} возвращена
+                  <Coin size={14} /> {tr(' Партия прервана, ставка ')} {formatCoins(refund)} {tr(' возвращена')}
                 </p>
               ) : null}
               <div className="error-actions">
                 {kind === 'not-found' || kind === 'full' ? (
                   <>
                     <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} autoFocus onClick={otherCode}>
-                      Ввести другой код
+                      {tr('Ввести другой код')}
                     </m.button>
                     <m.button type="button" className="ghost big" whileTap={{ scale: 0.96 }} onClick={kind === 'full' ? toMenu : createOwn}>
-                      {kind === 'full' ? 'В меню' : 'Создать свою'}
+                      {kind === 'full' ? tr('В меню') : tr('Создать свою')}
                     </m.button>
                   </>
                 ) : kind === 'closed' ? (
                   <>
                     <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} autoFocus onClick={createOwn}>
-                      Создать свою
+                      {tr('Создать свою')}
                     </m.button>
                     <m.button type="button" className="ghost big" whileTap={{ scale: 0.96 }} onClick={toMenu}>
-                      В меню
+                      {tr('В меню')}
                     </m.button>
                   </>
                 ) : kind === 'same-device' ? (
                   <>
                     <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} autoFocus onClick={() => invite(online.code)}>
-                      {copied ? 'Ссылка скопирована' : 'Поделиться ссылкой'}
+                      {copied ? tr('Ссылка скопирована') : tr('Поделиться ссылкой')}
                     </m.button>
                     <m.button type="button" className="ghost big" whileTap={{ scale: 0.96 }} onClick={toMenu}>
-                      В меню
+                      {tr('В меню')}
                     </m.button>
                   </>
                 ) : kind === 'kicked' || kind === 'browser' ? (
                   <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} autoFocus onClick={toMenu}>
-                    В меню
+                    {tr('В меню')}
                   </m.button>
                 ) : (
                   <>
                     <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} autoFocus onClick={() => online.retry()}>
-                      Повторить
+                      {tr('Повторить')}
                     </m.button>
                     <m.button type="button" className="ghost big" whileTap={{ scale: 0.96 }} onClick={toMenu}>
-                      В меню
+                      {tr('В меню')}
                     </m.button>
                   </>
                 )}
               </div>
-              {netHint && <p className="muted small">В мобильной сети? Попробуйте через Wi-Fi.</p>}
+              {netHint && <p className="muted small">{tr('В мобильной сети? Попробуйте через Wi-Fi.')}</p>}
             </m.div>
           )}
 
           {phase === 'lobby' && lobby && (
             <m.div key="lobby" className="online-block" variants={sheetList} initial="hidden" animate="shown" exit={{ opacity: 0 }}>
               <m.section className="room-code" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}>
-                <span className="group-title" aria-live="polite">{codeCopied ? 'Код скопирован' : 'Код комнаты'}</span>
-                <button type="button" className="code-display" aria-label={`Код ${lobby.code.split('').join(' ')}. Скопировать`} onClick={copyCode}>
+                <span className="group-title" aria-live="polite">{codeCopied ? tr('Код скопирован') : tr('Код комнаты')}</span>
+                <button type="button" className="code-display" aria-label={tr`Код ${lobby.code.split('').join(' ')}. Скопировать`} onClick={copyCode}>
                   {lobby.code.split('').map((ch, i) => (
                     <m.span key={i} className="code-box filled" initial={{ rotateX: 90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ delay: 0.1 + i * 0.06, type: 'spring', stiffness: 300, damping: 20 }}>
                       {ch}
@@ -589,27 +590,27 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                 <m.button type="button" className="ghost invite" whileTap={{ scale: 0.95 }} onClick={() => (host && friends.list.length > 0 ? setInviting(true) : invite())}>
                   <AnimatePresence mode="wait" initial={false}>
                     <m.span key={copied ? 'ok' : 'share'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-                      {copied ? 'Ссылка скопирована' : 'Пригласить'}
+                      {copied ? tr('Ссылка скопирована') : tr('Пригласить')}
                     </m.span>
                   </AnimatePresence>
                 </m.button>
               </m.section>
 
-              <Group title="Игроки" value={`${players} ${plural(players, 'игрок', 'игрока', 'игроков')}`}>
+              <Group title={tr("Игроки")} value={`${players} ${plural(players, tr('игрок'), tr('игрока'), tr('игроков'))}`}>
                 <div className="lobby-seats">
                   <AnimatePresence>
                     {lobby.members.map((mem) => (
                       <m.div key={mem.id} layout className={`lobby-seat ${mem.online ? '' : 'off'}`} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: mem.online ? 1 : 0.4 }} exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 24 }}>
                         <span className="avatar-circle person">{mem.name[0]?.toUpperCase()}</span>
                         <span className="avatar-name">{mem.name}</span>
-                        {mem.fid && mem.fid === friends.fid ? <span className="seat-tag me">вы</span> : mem.host ? <span className="seat-tag">хост</span> : null}
+                        {mem.fid && mem.fid === friends.fid ? <span className="seat-tag me">{tr('вы')}</span> : mem.host ? <span className="seat-tag">{tr('хост')}</span> : null}
                         {mem.fid && mem.fid !== friends.fid && (
-                          <button type="button" className={`seat-add ${friends.isFriend(mem.fid) ? 'done' : ''}`} aria-label={friends.isFriend(mem.fid) ? `${mem.name} уже в друзьях` : `Добавить ${mem.name} в друзья`} disabled={friends.isFriend(mem.fid)} onClick={() => friends.add(mem.fid!, mem.name)}>
+                          <button type="button" className={`seat-add ${friends.isFriend(mem.fid) ? 'done' : ''}`} aria-label={friends.isFriend(mem.fid) ? tr`${mem.name} уже в друзьях` : tr`Добавить ${mem.name} в друзья`} disabled={friends.isFriend(mem.fid)} onClick={() => friends.add(mem.fid!, mem.name)}>
                             {friends.isFriend(mem.fid) ? '✓' : '+'}
                           </button>
                         )}
                         {host && !mem.host && (
-                          <button type="button" className="seat-kick" aria-label={`Убрать ${mem.name}`} onClick={() => online.kick(mem.id)}>
+                          <button type="button" className="seat-kick" aria-label={tr`Убрать ${mem.name}`} onClick={() => online.kick(mem.id)}>
                             ×
                           </button>
                         )}
@@ -619,9 +620,9 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                       <m.div key={`bot-${i}`} layout className="lobby-seat" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 24 }}>
                         <span className="avatar-circle">{BOT_NAMES[i][0]}</span>
                         <span className="avatar-name">{BOT_NAMES[i]}</span>
-                        <span className="seat-tag">бот</span>
+                        <span className="seat-tag">{tr('бот')}</span>
                         {host && i === lobby.bots - 1 && (
-                          <button type="button" className="seat-kick" aria-label={`Убрать ${BOT_NAMES[i]}`} onClick={() => online.setLobby({ bots: lobby.bots - 1 })}>
+                          <button type="button" className="seat-kick" aria-label={tr`Убрать ${BOT_NAMES[i]}`} onClick={() => online.setLobby({ bots: lobby.bots - 1 })}>
                             ×
                           </button>
                         )}
@@ -630,7 +631,7 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
                     {host && !roomFull && (
                       <m.button key="add-bot" layout type="button" className="lobby-seat add" whileTap={{ scale: 0.92 }} onClick={() => online.setLobby({ bots: lobby.bots + 1 })} initial={{ scale: 0 }} animate={{ scale: 1 }}>
                         <span className="avatar-circle dashed">+</span>
-                        <span className="avatar-name">Бот</span>
+                        <span className="avatar-name">{tr('Бот')}</span>
                       </m.button>
                     )}
                   </AnimatePresence>
@@ -639,43 +640,43 @@ export function OnlineScreen({ online, settings, wallet, onChange, server, onInv
 
               {host ? (
                 <>
-                  <m.button type="button" className="setup-summary" whileTap={{ scale: 0.98 }} onClick={() => setSetup(true)} aria-label={`Настройки партии: ${summary}`}>
+                  <m.button type="button" className="setup-summary" whileTap={{ scale: 0.98 }} onClick={() => setSetup(true)} aria-label={tr`Настройки партии: ${summary}`}>
                     <span>{summary}</span>
                     <span aria-hidden="true">›</span>
                   </m.button>
                   <AnimatePresence>
                     {setup && (
-                      <Sheet key="room-setup" title="Настройки партии" onClose={() => setSetup(false)}>
+                      <Sheet key="room-setup" title={tr("Настройки партии")} onClose={() => setSetup(false)}>
                         <ModePicker value={lobby.mode} onChange={(m) => online.setLobby({ mode: m })} />
                         <DeckPicker value={lobby.deckSize} onChange={(d) => online.setLobby({ deckSize: d })} />
                         <CheatPicker value={!!lobby.cheat} onChange={(c) => online.setLobby({ cheat: c })} />
-                        <StakePicker title="Ставка в комнате" value={stake} onChange={(next) => online.setLobby({ stake: next })} wallet={wallet} players={Math.max(2, players)} mult={1} />
+                        <StakePicker title={tr("Ставка в комнате")} value={stake} onChange={(next) => online.setLobby({ stake: next })} wallet={wallet} players={Math.max(2, players)} mult={1} />
                         {lobby.bots > 0 && <DifficultyPicker value={settings.difficulty} onChange={(difficulty) => onChange({ ...settings, difficulty })} />}
                       </Sheet>
                     )}
                   </AnimatePresence>
                   <div className="sticky-start">
                     <m.button type="button" className="primary big" disabled={players < 2} whileTap={{ scale: 0.96 }} whileHover={{ y: -2 }} onClick={() => online.start(settings.difficulty)}>
-                      {players < 2 ? 'Ждём хотя бы одного игрока' : 'Начать игру'}
+                      {players < 2 ? tr('Ждём хотя бы одного игрока') : tr('Начать игру')}
                     </m.button>
                   </div>
                 </>
               ) : (
                 <m.div className="waiting" variants={sheetList}>
                   <span className="chip">
-                    {modeName(lobby.mode)} · {lobby.deckSize} карт
+                    {modeName(lobby.mode)} · {lobby.deckSize} {tr(' карт')}
                   </span>
                   {(lobby.stake ?? 0) > 0 && (
                     <span className="chip stake-chip">
                       <Coin size={13} />
-                      Ставка {formatCoins(lobby.stake!)} · у вас {formatCoins(wallet.balance)}
+                      {tr('Ставка ')} {formatCoins(lobby.stake!)} {tr(' · у вас ')} {formatCoins(wallet.balance)}
                     </span>
                   )}
                   {(lobby.stake ?? 0) > 0 && affordableStake(wallet, lobby.stake!, Math.max(2, players)) < lobby.stake! && (
-                    <p className="stake-warn">Монет не хватает на всю ставку: сыграете на {formatCoins(affordableStake(wallet, lobby.stake!, Math.max(2, players)))}.</p>
+                    <p className="stake-warn">{tr('Монет не хватает на всю ставку: сыграете на ')} {formatCoins(affordableStake(wallet, lobby.stake!, Math.max(2, players)))}.</p>
                   )}
                   <p className="big-note">
-                    {lobby.playing ? 'Партия идёт, вы сыграете в следующей' : `Ждём, пока ${hostName} начнёт`}
+                    {lobby.playing ? tr('Партия идёт, вы сыграете в следующей') : tr`Ждём, пока ${hostName} начнёт`}
                     {[0, 1, 2].map((i) => (
                       <m.span key={i} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}>
                         .

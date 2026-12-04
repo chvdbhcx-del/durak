@@ -1,3 +1,4 @@
+import { tr } from '../ui/i18n'
 import type Peer from 'peerjs'
 import type { DataConnection } from 'peerjs'
 import type { Action, GameState } from '../engine/game'
@@ -225,15 +226,15 @@ export const peerLoaded = () => PeerCtor !== null
 export function createPeer(id?: string): Peer {
   return id ? new PeerCtor!(id, peerOptions()) : new PeerCtor!(peerOptions())
 }
-const LOAD_FAILED: RoomError = { message: 'Не удалось загрузить онлайн-игру. Проверьте интернет.', kind: 'network' }
+const LOAD_FAILED: RoomError = { message: tr('Не удалось загрузить онлайн-игру. Проверьте интернет.'), kind: 'network' }
 
 /** How long the first link to the room broker may take before we say so instead of spinning forever. */
 const BROKER_TIMEOUT_MS = 15000
-const BROKER_SLOW: RoomError = { message: 'Сервер комнат не отвечает. Проверьте интернет или попробуйте через минуту.', kind: 'server' }
+const BROKER_SLOW: RoomError = { message: tr('Сервер комнат не отвечает. Проверьте интернет или попробуйте через минуту.'), kind: 'server' }
 /** A guest whose direct link to the host does not open: first a word that it is slow, then an honest error. */
 const LINK_SLOW_MS = 8000
 const LINK_TIMEOUT_MS = 20000
-const LINK_FAILED: RoomError = { message: 'Не удаётся связаться с хостом напрямую. Чаще всего мешает мобильный интернет: попробуйте Wi-Fi или попросите хоста создать комнату заново.', kind: 'p2p' }
+const LINK_FAILED: RoomError = { message: tr('Не удаётся связаться с хостом напрямую. Чаще всего мешает мобильный интернет: попробуйте Wi-Fi или попросите хоста создать комнату заново.'), kind: 'p2p' }
 
 export interface RoomError {
   message: string
@@ -243,17 +244,17 @@ export interface RoomError {
 export function describe(err: { type?: string }): RoomError {
   switch (err.type) {
     case 'peer-unavailable':
-      return { message: 'Комната не найдена. Возможно, хост её уже закрыл.', kind: 'not-found' }
+      return { message: tr('Комната не найдена. Возможно, хост её уже закрыл.'), kind: 'not-found' }
     case 'network':
-      return { message: 'Нет интернета. Проверьте подключение.', kind: 'network' }
+      return { message: tr('Нет интернета. Проверьте подключение.'), kind: 'network' }
     case 'server-error':
     case 'socket-error':
     case 'socket-closed':
-      return { message: 'Сервер комнат не отвечает.', kind: 'server' }
+      return { message: tr('Сервер комнат не отвечает.'), kind: 'server' }
     case 'browser-incompatible':
-      return { message: 'Этот браузер не поддерживает онлайн-игру.', kind: 'browser' }
+      return { message: tr('Этот браузер не поддерживает онлайн-игру.'), kind: 'browser' }
     default:
-      return { message: 'Не удалось подключиться. Попробуйте ещё раз.', kind: 'other' }
+      return { message: tr('Не удалось подключиться. Попробуйте ещё раз.'), kind: 'other' }
   }
 }
 
@@ -275,7 +276,7 @@ export interface HostEvents {
   onReconnecting: (on: boolean) => void
 }
 
-export const SAME_DEVICE = 'Это ваша же комната, открытая на этом устройстве. Отправьте ссылку другу.'
+export const SAME_DEVICE = tr('Это ваша же комната, открытая на этом устройстве. Отправьте ссылку другу.')
 
 export class HostRoom {
   private peer: Peer | null = null
@@ -357,7 +358,7 @@ export class HostRoom {
         // Our own old registration may linger for a minute after a reload: wait it out.
         if (keepCode || this.ready) {
           if (attempt < 25) this.later(() => this.open(attempt + 1, true), 3000)
-          else this.events.onError({ message: 'Не получилось снова открыть комнату. Создайте новую.', kind: 'other' })
+          else this.events.onError({ message: tr('Не получилось снова открыть комнату. Создайте новую.'), kind: 'other' })
         } else if (attempt < 5) {
           this.code = randomCode()
           this.open(attempt + 1, false)
@@ -403,7 +404,7 @@ export class HostRoom {
             this.heard.delete(old)
             old.close()
           }
-          this.events.onJoin(token, msg.name.trim() || 'Гость', msg.fid)
+          this.events.onJoin(token, msg.name.trim() || tr('Гость'), msg.fid)
         } else if (msg.t === 'act' && token) this.events.onAction(token, msg.action)
         else if (msg.t === 'emote' && token) this.events.onEmote(token, msg.emoji)
         else if (msg.t === 'away' && token) this.events.onAway(token, msg.on)
@@ -483,14 +484,14 @@ export class HostRoom {
   }
 
   kick(token: string) {
-    this.dismiss(token, 'Хост убрал вас из комнаты.', 'kicked')
+    this.dismiss(token, tr('Хост убрал вас из комнаты.'), 'kicked')
   }
 
   close() {
     this.closed = true
     if (this.retry) clearTimeout(this.retry)
     if (this.beat) clearInterval(this.beat)
-    this.broadcast({ t: 'closed', reason: 'Хост закрыл комнату.', kind: 'closed' })
+    this.broadcast({ t: 'closed', reason: tr('Хост закрыл комнату.'), kind: 'closed' })
     setTimeout(() => this.peer?.destroy(), 300)
   }
 }
@@ -671,7 +672,7 @@ export class GuestRoom {
     }
     if (!this.lostAt) this.lostAt = Date.now()
     if (Date.now() - this.lostAt > GUEST_PATIENCE_MS) {
-      this.fail({ message: 'Хост так и не вернулся. Связь с комнатой потеряна.', kind: 'lost' })
+      this.fail({ message: tr('Хост так и не вернулся. Связь с комнатой потеряна.'), kind: 'lost' })
       return
     }
     this.events.onReconnecting(true)

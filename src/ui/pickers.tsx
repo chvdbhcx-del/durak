@@ -1,3 +1,4 @@
+import { enPlural, lang, tr } from './i18n'
 import { m } from 'framer-motion'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { type Card, type DeckSize, isRed, rankLabel, type Suit } from '../engine/cards'
@@ -7,13 +8,14 @@ import { AVATARS, type CardBack, type CardFace, type Difficulty, type Speed, typ
 import { sheetItem } from './Sheet'
 import { SuitIcon } from './SuitIcon'
 
-export const BOT_NAMES = ['Лиса', 'Мишка', 'Сова', 'Ёж', 'Волк']
+export const BOT_NAMES = [tr('Лиса'), tr('Мишка'), tr('Сова'), tr('Ёж'), tr('Волк')]
 /** Bots with a feminine name, so a sentence about them agrees: «Лиса заметила». */
-const FEM_BOTS = new Set(['Лиса', 'Сова'])
+const FEM_BOTS = new Set([tr('Лиса'), tr('Сова')])
 /** Past-tense verb agreeing with a player's name: past('Лиса', 'заметил', 'заметила'). People online get the masculine form. */
 export const past = (name: string, masc: string, fem: string) => (FEM_BOTS.has(name) ? fem : masc)
 
 export function plural(n: number, one: string, few: string, many: string) {
+  if (lang === 'en') return enPlural(n, one, many)
   const m10 = n % 10
   const m100 = n % 100
   if (m10 === 1 && m100 !== 11) return one
@@ -67,11 +69,11 @@ function MiniCard({ rank, suit, red, tilt = 0, x = 0 }: { rank: string; suit: 'S
 
 export function ModePicker({ value, onChange }: { value: Mode; onChange: (m: Mode) => void }) {
   const modes: { value: Mode; title: string }[] = [
-    { value: 'podkidnoy', title: 'Подкидной' },
-    { value: 'perevodnoy', title: 'Переводной' },
+    { value: 'podkidnoy', title: tr('Подкидной') },
+    { value: 'perevodnoy', title: tr('Переводной') },
   ]
   return (
-    <Group title="Режим">
+    <Group title={tr("Режим")}>
       <div className="tiles two">
         {modes.map((m) => (
           <Tile key={m.value} group="mode" on={value === m.value} onClick={() => onChange(m.value)} label={m.title}>
@@ -98,10 +100,10 @@ export function ModePicker({ value, onChange }: { value: Mode; onChange: (m: Mod
   )
 }
 
-export function OpponentsPicker({ value, max, onChange, title = 'Соперники', names = BOT_NAMES }: { value: number; max: number; onChange: (n: number) => void; title?: string; names?: string[] }) {
+export function OpponentsPicker({ value, max, onChange, title = tr('Соперники'), names = BOT_NAMES }: { value: number; max: number; onChange: (n: number) => void; title?: string; names?: string[] }) {
   return (
-    <Group title={title} value={`${value} ${plural(value, 'соперник', 'соперника', 'соперников')}`}>
-      <div className="avatars" role="radiogroup" aria-label="Число соперников">
+    <Group title={title} value={`${value} ${plural(value, tr('соперник'), tr('соперника'), tr('соперников'))}`}>
+      <div className="avatars" role="radiogroup" aria-label={tr("Число соперников")}>
         {names.slice(0, 5).map((name, i) => {
           const n = i + 1
           const on = n <= value
@@ -112,7 +114,7 @@ export function OpponentsPicker({ value, max, onChange, title = 'Соперни�
               type="button"
               role="radio"
               aria-checked={n === value}
-              aria-label={`${n} ${plural(n, 'соперник', 'соперника', 'соперников')}`}
+              aria-label={`${n} ${plural(n, tr('соперник'), tr('соперника'), tr('соперников'))}`}
               className={`avatar-pick ${on ? 'on' : ''}`}
               disabled={disabled}
               onClick={() => onChange(n)}
@@ -137,10 +139,10 @@ export function DeckPicker({ value, onChange }: { value: DeckSize; onChange: (d:
     { value: 52, from: '2' },
   ]
   return (
-    <Group title="Колода">
+    <Group title={tr("Колода")}>
       <div className="tiles three">
         {decks.map((d) => (
-          <Tile key={d.value} group="deck" on={value === d.value} onClick={() => onChange(d.value)} label={`${d.value} карт`}>
+          <Tile key={d.value} group="deck" on={value === d.value} onClick={() => onChange(d.value)} label={tr`${d.value} карт`}>
             <span className="deck-art" aria-hidden="true">
               {/* the stack is as thick as the deck is big */}
               {Array.from({ length: d.value === 24 ? 2 : d.value === 36 ? 3 : 5 }, (_, k) => (
@@ -148,7 +150,7 @@ export function DeckPicker({ value, onChange }: { value: DeckSize; onChange: (d:
               ))}
             </span>
             <span className="tile-big">{d.value}</span>
-            <span className="tile-note">от {d.from} до туза</span>
+            <span className="tile-note">{tr('от ')} {d.from} {tr(' до туза')}</span>
           </Tile>
         ))}
       </div>
@@ -158,12 +160,12 @@ export function DeckPicker({ value, onChange }: { value: DeckSize; onChange: (d:
 
 export function SpeedPicker({ value, onChange }: { value: Speed; onChange: (s: Speed) => void }) {
   const speeds: { value: Speed; title: string; bars: number }[] = [
-    { value: 'calm', title: 'Спокойно', bars: 1 },
-    { value: 'normal', title: 'Обычно', bars: 2 },
-    { value: 'fast', title: 'Быстро', bars: 3 },
+    { value: 'calm', title: tr('Спокойно'), bars: 1 },
+    { value: 'normal', title: tr('Обычно'), bars: 2 },
+    { value: 'fast', title: tr('Быстро'), bars: 3 },
   ]
   return (
-    <Group title="Скорость ботов">
+    <Group title={tr("Скорость ботов")}>
       <div className="tiles three">
         {speeds.map((s) => (
           <Tile key={s.value} group="speed" on={value === s.value} onClick={() => onChange(s.value)} label={s.title}>
@@ -182,12 +184,12 @@ export function SpeedPicker({ value, onChange }: { value: Speed; onChange: (s: S
 
 export function ThemePicker({ value, onChange }: { value: Theme; onChange: (t: Theme) => void }) {
   const themes: { value: Theme; title: string }[] = [
-    { value: 'system', title: 'Авто' },
-    { value: 'dark', title: 'Тёмная' },
-    { value: 'light', title: 'Светлая' },
+    { value: 'system', title: tr('Авто') },
+    { value: 'dark', title: tr('Тёмная') },
+    { value: 'light', title: tr('Светлая') },
   ]
   return (
-    <Group title="Тема">
+    <Group title={tr("Тема")}>
       <div className="tiles three">
         {themes.map((t) => (
           <Tile key={t.value} group="theme" on={value === t.value} onClick={() => onChange(t.value)} label={t.title}>
@@ -205,17 +207,17 @@ export function ThemePicker({ value, onChange }: { value: Theme; onChange: (t: T
 
 export function CheatPicker({ value, onChange }: { value: boolean; onChange: (on: boolean) => void }) {
   const options: { value: boolean; title: string; note: string }[] = [
-    { value: false, title: 'По правилам', note: '' },
-    { value: true, title: 'Шулер', note: 'Можно мухлевать, но могут поймать' },
+    { value: false, title: tr('По правилам'), note: '' },
+    { value: true, title: tr('Шулер'), note: tr('Можно мухлевать, но могут поймать') },
   ]
   return (
-    <Group title="Шулер">
+    <Group title={tr("Шулер")}>
       <div className="tiles two">
         {options.map((o) => (
           <Tile key={String(o.value)} group="cheat" on={value === o.value} onClick={() => onChange(o.value)} label={o.title}>
             <span className={`cheat-art ${o.value ? 'on' : 'off'}`} aria-hidden="true">
               <MiniCard rank="6" suit="H" red tilt={-8} x={-10} />
-              <MiniCard rank={o.value ? '6' : 'Т'} suit={o.value ? 'C' : 'H'} red={!o.value} tilt={8} x={10} />
+              <MiniCard rank={o.value ? '6' : tr('Т')} suit={o.value ? 'C' : 'H'} red={!o.value} tilt={8} x={10} />
               <span className="art-badge">{o.value ? '!' : '✓'}</span>
             </span>
             <span className="tile-title">{o.title}</span>
@@ -280,12 +282,12 @@ export const HAPTICS_ICON = (
 
 export function DifficultyPicker({ value, onChange }: { value: Difficulty; onChange: (d: Difficulty) => void }) {
   const levels: { value: Difficulty; title: string; note: string; bars: number }[] = [
-    { value: 'easy', title: 'Лёгкий', note: 'Ошибается', bars: 1 },
-    { value: 'normal', title: 'Обычный', note: 'Разумный', bars: 2 },
-    { value: 'hard', title: 'Сильный', note: 'Считает карты', bars: 3 },
+    { value: 'easy', title: tr('Лёгкий'), note: tr('Ошибается'), bars: 1 },
+    { value: 'normal', title: tr('Обычный'), note: tr('Разумный'), bars: 2 },
+    { value: 'hard', title: tr('Сильный'), note: tr('Считает карты'), bars: 3 },
   ]
   return (
-    <Group title="Сила">
+    <Group title={tr("Сила")}>
       <div className="tiles three">
         {levels.map((l) => (
           <Tile key={l.value} group="difficulty" on={value === l.value} onClick={() => onChange(l.value)} label={l.title}>
@@ -305,27 +307,27 @@ export function DifficultyPicker({ value, onChange }: { value: Difficulty; onCha
 
 // The real back colours, as styles.css sets them for each data-back.
 export const CARD_BACKS: { value: CardBack; title: string; a: string; b: string }[] = [
-  { value: 'teal', title: 'Изумруд', a: '#173a34', b: '#1f4d45' },
-  { value: 'ember', title: 'Уголь', a: '#3b1f17', b: '#57301f' },
-  { value: 'ink', title: 'Тушь', a: '#1c2540', b: '#2a3860' },
-  { value: 'rose', title: 'Роза', a: '#3d1c2e', b: '#5a2a44' },
+  { value: 'teal', title: tr('Изумруд'), a: '#173a34', b: '#1f4d45' },
+  { value: 'ember', title: tr('Уголь'), a: '#3b1f17', b: '#57301f' },
+  { value: 'ink', title: tr('Тушь'), a: '#1c2540', b: '#2a3860' },
+  { value: 'rose', title: tr('Роза'), a: '#3d1c2e', b: '#5a2a44' },
 ]
 
 export const TABLES: { value: TableStyle; title: string; color: string; glow: string }[] = [
-  { value: 'forest', title: 'Сукно', color: '#183029', glow: '#2f7a5f' },
-  { value: 'night', title: 'Ночь', color: '#1a2233', glow: '#3a5190' },
-  { value: 'wine', title: 'Бордо', color: '#33191f', glow: '#8a3447' },
-  { value: 'slate', title: 'Сланец', color: '#262b2e', glow: '#5d6a72' },
+  { value: 'forest', title: tr('Сукно'), color: '#183029', glow: '#2f7a5f' },
+  { value: 'night', title: tr('Ночь'), color: '#1a2233', glow: '#3a5190' },
+  { value: 'wine', title: tr('Бордо'), color: '#33191f', glow: '#8a3447' },
+  { value: 'slate', title: tr('Сланец'), color: '#262b2e', glow: '#5d6a72' },
 ]
 
 export function LookPicker({ back, table, face, onBack, onTable, onFace }: { back: CardBack; table: TableStyle; face: CardFace; onBack: (b: CardBack) => void; onTable: (t: TableStyle) => void; onFace: (f: CardFace) => void }) {
   const sample = (suit: Suit, rank: number): Card => ({ id: `look-${suit}${rank}`, suit, rank })
   return (
     <>
-      <Group title="Карты" value={face === 'classic' ? 'Классические' : 'Современные'}>
+      <Group title={tr("Карты")} value={face === 'classic' ? tr('Классические') : tr('Современные')}>
         <div className="tiles two">
           {(['classic', 'modern'] as const).map((f) => (
-            <Tile key={f} group="face" on={face === f} onClick={() => onFace(f)} label={f === 'classic' ? 'Классические' : 'Современные'}>
+            <Tile key={f} group="face" on={face === f} onClick={() => onFace(f)} label={f === 'classic' ? tr('Классические') : tr('Современные')}>
               <span className={`face-sample ${f}`} aria-hidden="true">
                 {[sample('H', 7), sample('S', 12)].map((c) =>
                   f === 'classic' ? (
@@ -351,7 +353,7 @@ export function LookPicker({ back, table, face, onBack, onTable, onFace }: { bac
           ))}
         </div>
       </Group>
-      <Group title="Рубашка карт" value={CARD_BACKS.find((b) => b.value === back)?.title}>
+      <Group title={tr("Рубашка карт")} value={CARD_BACKS.find((b) => b.value === back)?.title}>
         <div className="tiles four">
           {CARD_BACKS.map((b) => (
             <Tile key={b.value} group="back" on={back === b.value} onClick={() => onBack(b.value)} label={b.title}>
@@ -365,7 +367,7 @@ export function LookPicker({ back, table, face, onBack, onTable, onFace }: { bac
           ))}
         </div>
       </Group>
-      <Group title="Стол" value={TABLES.find((t) => t.value === table)?.title}>
+      <Group title={tr("Стол")} value={TABLES.find((t) => t.value === table)?.title}>
         <div className="tiles four">
           {TABLES.map((t) => (
             <Tile key={t.value} group="table" on={table === t.value} onClick={() => onTable(t.value)} label={t.title}>
@@ -384,7 +386,7 @@ export function AvatarPicker({ value, onChange }: { value: number; onChange: (i:
   return (
     <div className="avatar-grid">
       {AVATARS.map((a, i) => (
-        <m.button key={a} type="button" className={`avatar-opt ${i === value ? 'on' : ''}`} aria-label={`Аватар ${a}`} aria-pressed={i === value} whileTap={{ scale: 0.9 }} onClick={() => onChange(i)}>
+        <m.button key={a} type="button" className={`avatar-opt ${i === value ? 'on' : ''}`} aria-label={tr`Аватар ${a}`} aria-pressed={i === value} whileTap={{ scale: 0.9 }} onClick={() => onChange(i)}>
           {i === value && <m.span layoutId="avatar-ring" className="tile-ring" transition={{ type: 'spring', stiffness: 480, damping: 36 }} />}
           <span>{a}</span>
         </m.button>
@@ -395,16 +397,16 @@ export function AvatarPicker({ value, onChange }: { value: number; onChange: (i:
 
 export function SeriesPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <Group title="Партий">
+    <Group title={tr("Партий")}>
       <Segmented
         group="series"
-        label="Сколько партий"
+        label={tr("Сколько партий")}
         value={value}
         onChange={onChange}
         options={[
-          { value: 1, label: 'Одна' },
-          { value: 3, label: 'Турнир из 3' },
-          { value: 5, label: 'Турнир из 5' },
+          { value: 1, label: tr('Одна') },
+          { value: 3, label: tr('Турнир из 3') },
+          { value: 5, label: tr('Турнир из 5') },
         ]}
       />
     </Group>

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { m } from 'framer-motion'
 import { maxPlayers } from '../engine/game'
 import { DeckPicker, DifficultyPicker, ModePicker, OpponentsPicker, plural, Section, SeriesPicker, Switch } from './pickers'
@@ -9,7 +10,7 @@ import { Sheet } from './Sheet'
 
 export function BackButton({ onClick }: { onClick: () => void }) {
   return (
-    <m.button type="button" className="icon" aria-label="Назад" whileTap={{ scale: 0.9 }} whileHover={{ x: -2 }} onClick={onClick}>
+    <m.button type="button" className="icon" aria-label={tr("Назад")} whileTap={{ scale: 0.9 }} whileHover={{ x: -2 }} onClick={onClick}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path fill="currentColor" d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 1 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z" />
       </svg>
@@ -23,9 +24,9 @@ const playersOf = (s: Settings) => Math.min(s.opponents + 1, maxPlayers(s.deckSi
 export function SetupChip({ settings, wallet, onClick }: { settings: Settings; wallet: Wallet; onClick: () => void }) {
   const bots = playersOf(settings) - 1
   const stake = affordableStake(wallet, settings.stake, bots + 1)
-  const label = `${settings.mode === 'podkidnoy' ? 'Подкидной' : 'Переводной'} · ${settings.deckSize} · ${bots} ${plural(bots, 'бот', 'бота', 'ботов')}`
+  const label = `${settings.mode === 'podkidnoy' ? tr('Подкидной') : tr('Переводной')} · ${settings.deckSize} · ${bots} ${plural(bots, tr('бот'), tr('бота'), tr('ботов'))}`
   return (
-    <m.button type="button" className="setup-chip play-chip" aria-label={`Настроить партию: ${label}${stake ? `, ставка ${stake}` : ''}`} whileTap={{ scale: 0.96 }} onClick={onClick}>
+    <m.button type="button" className="setup-chip play-chip" aria-label={tr`Настроить партию: ${label}${stake ? tr`, ставка ${stake}` : ''}`} whileTap={{ scale: 0.96 }} onClick={onClick}>
       <span>{label}</span>
       {stake > 0 && (
         <span className="play-chip-stake">
@@ -60,32 +61,32 @@ export function BotSetupSheet({ settings, wallet, pendingStake, onRefill, onChan
 
   return (
     <Sheet
-      title="Партия с ботами"
+      title={tr("Партия с ботами")}
       onClose={onClose}
       footer={
         <>
-          {pendingStake > 0 && <p className="stake-warn">Ставка незаконченной партии {formatCoins(pendingStake)} сгорит.</p>}
+          {pendingStake > 0 && <p className="stake-warn">{tr('Ставка незаконченной партии ')} {formatCoins(pendingStake)} {tr(' сгорит.')}</p>}
           <m.button type="button" className="primary big" whileTap={{ scale: 0.96 }} whileHover={{ y: -2 }} onClick={onStart}>
-            {stake ? `Начать · ставка ${formatCoins(stake)}` : 'Начать'}
+            {stake ? tr`Начать · ставка ${formatCoins(stake)}` : tr('Начать')}
           </m.button>
         </>
       }
     >
-      <Section title="Партия">
+      <Section title={tr("Партия")}>
         <ModePicker value={settings.mode} onChange={(mode) => set({ mode })} />
         <DeckPicker value={settings.deckSize} onChange={(deckSize) => set({ deckSize })} />
         <div className="switches">
-          <Switch label="Шулер" note="Можно мухлевать, но могут поймать" value={settings.cheat} onChange={(cheat) => set({ cheat })} />
-          <Switch label="Первый отбой — 5 карт" value={settings.firstFive} onChange={(firstFive) => set({ firstFive })} />
+          <Switch label={tr("Шулер")} note={tr("Можно мухлевать, но могут поймать")} value={settings.cheat} onChange={(cheat) => set({ cheat })} />
+          <Switch label={tr("Первый отбой — 5 карт")} value={settings.firstFive} onChange={(firstFive) => set({ firstFive })} />
         </div>
       </Section>
-      <Section title="Соперники">
-        <OpponentsPicker title="Сколько" value={settings.opponents} max={maxPlayers(settings.deckSize) - 1} onChange={(opponents) => set({ opponents })} />
+      <Section title={tr("Соперники")}>
+        <OpponentsPicker title={tr("Сколько")} value={settings.opponents} max={maxPlayers(settings.deckSize) - 1} onChange={(opponents) => set({ opponents })} />
         <DifficultyPicker value={settings.difficulty} onChange={(difficulty) => set({ difficulty })} />
         <SeriesPicker value={settings.series} onChange={(series) => set({ series })} />
       </Section>
-      <Section title="Ставка">
-        <StakePicker title="Монеты" value={stake} onChange={(s) => set({ stake: s })} wallet={wallet} players={players} mult={LEVEL_BONUS[settings.difficulty]} wanted={settings.stake} onRefill={onRefill} />
+      <Section title={tr("Ставка")}>
+        <StakePicker title={tr("Монеты")} value={stake} onChange={(s) => set({ stake: s })} wallet={wallet} players={players} mult={LEVEL_BONUS[settings.difficulty]} wanted={settings.stake} onRefill={onRefill} />
       </Section>
     </Sheet>
   )

@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import { useState } from 'react'
 import { applyNow, RELEASES_URL, UpdateState } from './updates'
@@ -19,18 +20,18 @@ export function UpdateToast({ state }: { state: UpdateState }) {
         >
           <span className="toast-dot" aria-hidden="true" />
           <span className="toast-text">
-            {state.kind === 'applying' ? `Обновляем до ${state.version}…` : state.kind === 'ready' ? `Версия ${state.version} скачана, включится после партии` : `Вышло приложение ${state.version}`}
+            {state.kind === 'applying' ? tr`Обновляем до ${state.version}…` : state.kind === 'ready' ? tr`Версия ${state.version} скачана, включится после партии` : tr`Вышло приложение ${state.version}`}
           </span>
           {state.kind === 'applying' ? null : state.kind === 'ready' ? (
             <m.button type="button" className="primary small" whileTap={{ scale: 0.94 }} onClick={() => applyNow(state.bundle)}>
-              Сейчас
+              {tr('Сейчас')}
             </m.button>
           ) : (
             <a className="primary small" href={RELEASES_URL} target="_blank" rel="noreferrer">
-              Скачать
+              {tr('Скачать')}
             </a>
           )}
-          <button type="button" className="toast-close" aria-label="Позже" onClick={() => setHidden(state.version)}>
+          <button type="button" className="toast-close" aria-label={tr("Позже")} onClick={() => setHidden(state.version)}>
             ×
           </button>
         </m.div>

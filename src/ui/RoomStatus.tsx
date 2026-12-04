@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { GUEST_PATIENCE_MS } from '../net/room'
@@ -24,7 +25,7 @@ const clock = (ms: number) => {
  * and a way out, instead of a table that just freezes.
  */
 export function RoomLink({ link, inline = false }: { link: LinkState; inline?: boolean }) {
-  const { guest, reconnecting, lostAt = 0, hostAway, hostName = 'Хост', onLeave } = link
+  const { guest, reconnecting, lostAt = 0, hostAway, hostName = tr('Хост'), onLeave } = link
   const [now, setNow] = useState(Date.now)
   const counting = guest && reconnecting && lostAt > 0
   useEffect(() => {
@@ -34,9 +35,9 @@ export function RoomLink({ link, inline = false }: { link: LinkState; inline?: b
     return () => clearInterval(t)
   }, [counting])
   const show = reconnecting || (guest && hostAway)
-  let text = 'Восстанавливаем связь…'
-  if (guest && reconnecting) text = lostAt ? `${hostName} не отвечает, ждём ${clock(GUEST_PATIENCE_MS - (now - lostAt))}` : `${hostName} не отвечает, ждём…`
-  else if (guest && hostAway) text = `${hostName} свернул игру, ждём`
+  let text = tr('Восстанавливаем связь…')
+  if (guest && reconnecting) text = lostAt ? tr`${hostName} не отвечает, ждём ${clock(GUEST_PATIENCE_MS - (now - lostAt))}` : tr`${hostName} не отвечает, ждём…`
+  else if (guest && hostAway) text = tr`${hostName} свернул игру, ждём`
   return (
     <AnimatePresence>
       {show && (
@@ -45,7 +46,7 @@ export function RoomLink({ link, inline = false }: { link: LinkState; inline?: b
           <span className="link-text">{text}</span>
           {guest && reconnecting && onLeave && (
             <button type="button" className="link link-leave" onClick={onLeave}>
-              Выйти
+              {tr('Выйти')}
             </button>
           )}
         </m.div>

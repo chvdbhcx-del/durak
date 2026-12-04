@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { m, type MotionStyle, type TargetAndTransition } from 'framer-motion'
 import { useEffect, useState, useSyncExternalStore, type MouseEventHandler, type ReactNode } from 'react'
 import { Card, isRed, rankLabel, spokenCard, Suit } from '../engine/cards'
@@ -55,7 +56,7 @@ const lastFace = new Map<string, boolean>()
 
 export function CardView({ card, faceUp, trump, size = 'full', className = '', style, animate, onClick, disabled, label, flight, wrap }: Props) {
   const transition = flight ? { type: 'tween' as const, ...FLIGHT[flight.kind], delay: flight.delay } : cardSpring
-  const name = card.suit === trump && card.rank > 0 ? `${spokenCard(card)}, козырь` : spokenCard(card)
+  const name = card.suit === trump && card.rank > 0 ? tr`${spokenCard(card)}, козырь` : spokenCard(card)
   const was = lastFace.get(card.id) ?? faceUp
   useEffect(() => {
     lastFace.set(card.id, faceUp)

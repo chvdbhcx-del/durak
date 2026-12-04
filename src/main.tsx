@@ -1,3 +1,4 @@
+import { lang } from './ui/i18n'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { domMax, LazyMotion, MotionConfig } from 'framer-motion'
@@ -22,6 +23,9 @@ import { onCrazyGames } from './ui/crazygames'
 import './styles.css'
 
 setupPlatform()
+
+document.documentElement.lang = lang
+if (lang === 'en') document.title = 'Durak'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

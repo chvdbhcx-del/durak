@@ -3251,8 +3251,8 @@ small,
 .tile-avatar { font-size: 1.5rem; line-height: 1; height: 24px; }
 .menu-tiles .menu-tile { padding-block: 18px 16px; }
 
-/* Phone on its side: the hero on the left, everything to tap on the right */
-@media (orientation: landscape) and (max-height: 560px) {
+/* Phone on its side, or a wide short window (a CrazyGames frame): the hero on the left, everything to tap on the right */
+@media (orientation: landscape) and (max-height: 560px), (min-aspect-ratio: 13/10) and (max-height: 760px) {
   .menu {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: 'hero actions' 'hero tiles';

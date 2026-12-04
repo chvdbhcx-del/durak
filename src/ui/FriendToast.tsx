@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { AnimatePresence, m } from 'framer-motion'
 import type { Friends } from '../net/useFriends'
 
@@ -17,7 +18,7 @@ export function FriendToast({ friends, busy, onJoin }: Props) {
         {inc && (
           <m.div key={inc.id} layout className="toast" role="alert" initial={{ opacity: 0, y: -30, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20, scale: 0.97 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}>
             <span className="toast-dot" aria-hidden="true" />
-            <span className="toast-text">{inc.kind === 'invite' ? `${inc.name} зовёт сыграть` : `${inc.name} хочет дружить`}</span>
+            <span className="toast-text">{inc.kind === 'invite' ? tr`${inc.name} зовёт сыграть` : tr`${inc.name} хочет дружить`}</span>
             {inc.kind === 'invite' ? (
               <m.button
                 type="button"
@@ -29,7 +30,7 @@ export function FriendToast({ friends, busy, onJoin }: Props) {
                   friends.dismiss()
                 }}
               >
-                {busy ? 'После партии' : 'Сыграть'}
+                {busy ? tr('После партии') : tr('Сыграть')}
               </m.button>
             ) : (
               <m.button
@@ -41,10 +42,10 @@ export function FriendToast({ friends, busy, onJoin }: Props) {
                   friends.dismiss()
                 }}
               >
-                Принять
+                {tr('Принять')}
               </m.button>
             )}
-            <button type="button" className="toast-close" aria-label="Отклонить" onClick={friends.dismiss}>
+            <button type="button" className="toast-close" aria-label={tr("Отклонить")} onClick={friends.dismiss}>
               ×
             </button>
           </m.div>

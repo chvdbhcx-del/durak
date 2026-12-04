@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { m, useDragControls, type PanInfo } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from './back'
@@ -89,7 +90,7 @@ export function Sheet({ title, onClose, children, footer, wide }: Props) {
         </div>
         <div className="sheet-head" onPointerDown={(e) => (e.target as HTMLElement).closest('button') || drag.start(e)}>
           <h2>{title}</h2>
-          <m.button type="button" className="icon" aria-label="Закрыть" whileHover={{ rotate: 90 }} whileTap={{ scale: 0.88, rotate: 90 }} onClick={onClose}>
+          <m.button type="button" className="icon" aria-label={tr("Закрыть")} whileHover={{ rotate: 90 }} whileTap={{ scale: 0.88, rotate: 90 }} onClick={onClose}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path fill="currentColor" d="M6.3 5 12 10.6 17.7 5 19 6.3 13.4 12l5.6 5.7-1.3 1.3-5.7-5.6L6.3 19 5 17.7l5.6-5.7L5 6.3z" />
             </svg>

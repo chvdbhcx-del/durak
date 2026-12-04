@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { App as NativeApp } from '@capacitor/app'
 import { CapacitorHttp } from '@capacitor/core'
 import { BundleInfo, CapacitorUpdater } from '@capgo/capacitor-updater'
@@ -46,9 +47,9 @@ async function latestOffer(): Promise<Offer> {
   }
   const release = await getJson<Release>(API_URL)
   const zip = release.assets.find((a) => a.name.endsWith('.zip'))
-  if (!zip) throw new Error('в релизе нет веб-сборки')
+  if (!zip) throw new Error(tr('в релизе нет веб-сборки'))
   const sha256 = /sha256:\s*([0-9a-f]{64})/i.exec(release.body ?? '')?.[1]?.toLowerCase()
-  if (!sha256) throw new Error('в релизе нет контрольной суммы')
+  if (!sha256) throw new Error(tr('в релизе нет контрольной суммы'))
   return { version: release.tag_name.replace(/^v/, ''), url: zip.browser_download_url, minNativeBuild: Number(/minNativeBuild:\s*(\d+)/.exec(release.body ?? '')?.[1] ?? 0), sha256 }
 }
 
@@ -130,29 +131,29 @@ async function check() {
     const version = offer.version
     const running = await runningVersion()
     if (!newer(version, running)) {
-      note(`Проверено, у вас последняя версия`)
+      note(tr(`Проверено, у вас последняя версия`))
       return
     }
     if (ready?.version === version) return applyIfIdle()
     // The manifest carries the oldest APK this bundle still runs on.
     const build = parseInt((await NativeApp.getInfo()).build, 10) || 0
     if (build < offer.minNativeBuild) {
-      note(`Версия ${version} требует новое приложение`)
+      note(tr`Версия ${version} требует новое приложение`)
       return emit({ kind: 'needs-app', version })
     }
-    if (!(await signedByUs(offer))) throw new Error('подпись обновления не совпала')
+    if (!(await signedByUs(offer))) throw new Error(tr('подпись обновления не совпала'))
     emit({ kind: 'downloading', version })
-    note(`Скачиваем версию ${version}…`)
+    note(tr`Скачиваем версию ${version}…`)
     const bundle = await CapacitorUpdater.download({ url: offer.url, version, checksum: offer.sha256 })
     await CapacitorUpdater.next({ id: bundle.id })
     // Otherwise the updater would swap bundles the moment the app goes to the background, mid-game included.
     await CapacitorUpdater.setMultiDelay({ delayConditions: [{ kind: 'kill' }] })
     ready = { version, bundle }
-    note(`Версия ${version} скачана`)
+    note(tr`Версия ${version} скачана`)
     emit({ kind: 'ready', version, bundle })
     applyIfIdle()
   } catch (err) {
-    note(`Не удалось проверить обновление: ${err instanceof Error ? err.message : String(err)}`)
+    note(tr`Не удалось проверить обновление: ${err instanceof Error ? err.message : String(err)}`)
     emit({ kind: 'idle' })
   } finally {
     busy = false

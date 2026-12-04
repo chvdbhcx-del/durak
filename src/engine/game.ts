@@ -1,3 +1,4 @@
+import { tr } from '../ui/i18n'
 import { beats, Card, DeckSize, makeDeck, mulberry32, randomSeed, shuffle, Suit } from './cards'
 
 export type Mode = 'podkidnoy' | 'perevodnoy'
@@ -145,7 +146,7 @@ export function newGame(opts: Options): GameState {
   const trumpCard = deck[0]
   const players: Player[] = Array.from({ length: options.players }, (_, id) => ({
     id,
-    name: options.names[id] ?? `Игрок ${id + 1}`,
+    name: options.names[id] ?? tr`Игрок ${id + 1}`,
     hand: [],
     human: options.humans ? options.humans.includes(id) : id === options.human,
     out: false,

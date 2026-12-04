@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { m } from 'framer-motion'
 import type { Card } from '../engine/cards'
 import { CardView } from './CardView'
@@ -42,9 +43,9 @@ const ICONS = {
 }
 
 const TILES: { id: 'stats' | 'friends' | 'settings'; label: string }[] = [
-  { id: 'stats', label: 'Профиль' },
-  { id: 'friends', label: 'Друзья' },
-  { id: 'settings', label: 'Настройки' },
+  { id: 'stats', label: tr('Профиль') },
+  { id: 'friends', label: tr('Друзья') },
+  { id: 'settings', label: tr('Настройки') },
 ]
 
 const enter = (delay: number) => ({
@@ -59,7 +60,7 @@ export function MainMenu({ settings, wallet, bonus, broke, onBonus, onRefill, ca
   return (
     <m.main className="menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.25 }}>
       <WalletPill wallet={wallet} bonus={bonus} broke={broke} onBonus={onBonus} onRefill={onRefill} onOpen={() => onOpen('stats')} />
-      <m.button type="button" className="icon menu-rules" aria-label="Правила" {...enter(0.2)} whileTap={{ scale: 0.9 }} onClick={() => onOpen('rules')}>
+      <m.button type="button" className="icon menu-rules" aria-label={tr("Правила")} {...enter(0.2)} whileTap={{ scale: 0.9 }} onClick={() => onOpen('rules')}>
         ?
       </m.button>
       <div className="menu-hero">
@@ -81,19 +82,19 @@ export function MainMenu({ settings, wallet, bonus, broke, onBonus, onRefill, ca
           })}
         </div>
         <m.h1 className="menu-logo" {...enter(0.35)}>
-          Дурак
+          {tr('Дурак')}
         </m.h1>
       </div>
 
       <div className="menu-actions">
         {canContinue && (
           <m.button type="button" className="primary big" {...enter(0.5)} whileTap={{ scale: 0.96 }} whileHover={{ y: -2 }} onClick={onContinue}>
-            Продолжить партию
+            {tr('Продолжить партию')}
           </m.button>
         )}
         {/* With a game going, a new one opens the setup first: it says what the unfinished game's stake costs. */}
         <m.button type="button" className={`${canContinue ? 'ghost' : 'primary'} big`} {...enter(0.54)} whileTap={{ scale: 0.96 }} whileHover={{ y: -2 }} onClick={canContinue ? onSetup : onQuick}>
-          {canContinue ? 'Новая партия' : 'Играть'}
+          {canContinue ? tr('Новая партия') : tr('Играть')}
         </m.button>
         <m.div className="play-chip-row" {...enter(0.58)}>
           <SetupChip settings={settings} wallet={wallet} onClick={onSetup} />
@@ -103,14 +104,14 @@ export function MainMenu({ settings, wallet, bonus, broke, onBonus, onRefill, ca
             <circle cx="12" cy="12" r="9" />
             <path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9s1.2-6.5 3.6-9z" />
           </svg>
-          С друзьями
+          {tr('С друзьями')}
         </m.button>
         {onPasteInvite && (
           <m.button type="button" className="setup-chip paste-invite" {...enter(0.66)} whileTap={{ scale: 0.97 }} onClick={onPasteInvite}>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <path fill="currentColor" d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1zm1 2v2h4V5h-4zm-2 7v2h8v-2H8zm0 4v2h5v-2H8z" />
             </svg>
-            Вставить приглашение
+            {tr('Вставить приглашение')}
           </m.button>
         )}
       </div>

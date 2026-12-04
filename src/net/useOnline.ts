@@ -1,3 +1,4 @@
+import { tr } from '../ui/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DeckSize } from '../engine/cards'
 import { eagerThrow, type Level } from '../engine/bot'
@@ -167,7 +168,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
       const base = fitBots(raw)
       // A bot that has to make room for a person says so, instead of vanishing.
       const newcomer = raw.members.length > prev.members.length ? raw.members[raw.members.length - 1] : null
-      if (newcomer && base.bots < raw.bots && BOT_NAMES[base.bots]) base.note = { key: Date.now(), text: `${BOT_NAMES[base.bots]} уступил место: ${newcomer.name}` }
+      if (newcomer && base.bots < raw.bots && BOT_NAMES[base.bots]) base.note = { key: Date.now(), text: tr`${BOT_NAMES[base.bots]} уступил место: ${newcomer.name}` }
       const g = gameRef.current
       base.playing = !!g && !g.over
       const roster = base.members
@@ -215,7 +216,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
       if (missed >= STRIKES_TO_BOT && !next.over) {
         next = structuredClone(next)
         next.players[actor].human = false
-        say(`${next.players[actor].name} не отвечает, за него играет бот`)
+        say(tr`${next.players[actor].name} не отвечает, за него играет бот`)
       }
       gameRef.current = next
       setGame(next)
@@ -296,7 +297,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
           if (seatTaken === undefined) {
             // Someone new while a game is on waits in the room and sits down at the next game.
             const l = lobbyRef.current
-            if (l && !l.members.some((m) => m.token === t) && l.members.length < maxPlayers(l.deckSize)) say(`${guestName} ждёт следующую партию`)
+            if (l && !l.members.some((m) => m.token === t) && l.members.length < maxPlayers(l.deckSize)) say(tr`${guestName} ждёт следующую партию`)
           } else {
           // A returning player gets the table as it is now, and their seat back from the bot.
           host.current?.send(t, { t: 'state', view: viewFor(g, seatTaken), seat: seatTaken })
@@ -307,7 +308,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
               next.players[seatTaken].human = true
               return next
             })
-            say(`${guestName} вернулся`)
+            say(tr`${guestName} вернулся`)
           }
           }
         }
@@ -315,7 +316,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
           const known = l.members.find((m) => m.token === t)
           if (known) return { ...l, members: l.members.map((m) => (m.token === t ? { ...m, name: guestName, online: true, fid: guestFid ?? m.fid } : m)) }
           if (l.members.length >= maxPlayers(l.deckSize)) {
-            host.current?.dismiss(t, 'Комната заполнена: за столом нет свободных мест.', 'full')
+            host.current?.dismiss(t, tr('Комната заполнена: за столом нет свободных мест.'), 'full')
             return l
           }
           return { ...l, members: [...l.members, { id: memberId(), token: t, name: guestName, host: false, online: true, fid: guestFid }] }
@@ -327,7 +328,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
         if (!l) return null
         const g = gameRef.current
         return {
-          host: l.members.find((m) => m.host)?.name ?? 'Хост',
+          host: l.members.find((m) => m.host)?.name ?? tr('Хост'),
           mode: l.mode,
           deckSize: l.deckSize,
           stake: l.stake ?? 0,
@@ -342,7 +343,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
           if (!g || g.over || s === undefined) return g
           const next = structuredClone(g)
           next.players[s].human = false
-          say(`${next.players[s].name} без связи, за него играет бот`)
+          say(tr`${next.players[s].name} без связи, за него играет бот`)
           return next
         })
         updateLobby((l) => (s === undefined ? { ...l, members: l.members.filter((m) => m.token !== t) } : { ...l, members: l.members.map((m) => (m.token === t ? { ...m, online: false, away: false } : m)) }))
@@ -357,7 +358,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
           } catch {
             // Out of turn or no longer legal: say so, and resend the table in case the guest's view is behind.
             setTimeout(() => {
-              host.current?.send(t, { t: 'reject', reason: 'Этот ход уже нельзя сделать' })
+              host.current?.send(t, { t: 'reject', reason: tr('Этот ход уже нельзя сделать') })
               host.current?.send(t, { t: 'state', view: viewFor(g, s), seat: s })
             }, 0)
             return g
@@ -466,7 +467,7 @@ export function useOnline(token: string, fid: string, onEnd?: (why: RoomEnd) => 
     const again = role === 'guest' ? code : null
     const opts = lastCreate.current
     leave()
-    if (again) join(again, nameRef.current || 'Игрок')
+    if (again) join(again, nameRef.current || tr('Игрок'))
     else if (opts) create(opts)
   }
 
